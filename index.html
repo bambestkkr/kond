@@ -209,25 +209,47 @@
        ======================================================================== -->
   <header class="bg-white/90 backdrop-blur-md border-b border-sky-100 sticky top-0 z-40 shadow-sm no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-12 h-12 rounded-2xl bg-white border border-sky-100 p-1 shadow-sm flex items-center justify-center overflow-hidden">
+      <div class="flex items-center gap-3.5">
+        <div class="w-16 h-16 rounded-2xl bg-slate-900 border border-sky-200 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
           <img
+            id="schoolHeaderLogo"
             src="https://i.ibb.co/wFQLvSX6/logo.png"
-            alt="โลโก้ระบบบันทึกข้อมูลคนดีศรีคงคา"
-            class="w-full h-full object-contain rounded-xl"
+            alt="ตราโรงเรียนคงคาราม"
+            width="64"
+            height="64"
+            decoding="async"
+            fetchpriority="high"
+            class="w-full h-full object-contain"
             onerror="if(this.src!=='https://ibb.co/wFQLvSX6'){this.src='https://ibb.co/wFQLvSX6';}else{this.style.display='none';this.nextElementSibling.classList.remove('hidden');}"
           >
-          <div class="hidden w-full h-full bg-white rounded-xl flex flex-col items-center justify-center leading-none">
-            <span class="text-[10px] font-bold text-sky-600 tracking-tighter">KROO</span>
-            <span class="text-xs font-extrabold text-pink-600">Ja@Ae</span>
-          </div>
+          <svg viewBox="0 0 220 220" class="hidden w-full h-full p-1" xmlns="http://www.w3.org/2000/svg" aria-label="ตราโรงเรียนคงคาราม">
+            <defs>
+              <linearGradient id="krBluePink" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0284C7"/>
+                <stop offset="50%" stop-color="#1E3A8A"/>
+                <stop offset="100%" stop-color="#EC4899"/>
+              </linearGradient>
+              <linearGradient id="krShieldFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#F472B6"/>
+                <stop offset="48%" stop-color="#FFFFFF"/>
+                <stop offset="100%" stop-color="#0EA5E9"/>
+              </linearGradient>
+            </defs>
+            <path d="M110 18 L122 36 L146 32 L152 54 L172 64 L168 90 L182 114 L168 144 L178 168 L145 174 L110 188 L75 174 L42 168 L52 144 L38 114 L52 90 L48 64 L68 54 L74 32 L98 36 Z" fill="url(#krBluePink)" stroke="#93C5FD" stroke-width="2.5"/>
+            <path d="M110 42 C136 42 152 58 152 84 C152 122 134 150 110 166 C86 150 68 122 68 84 C68 58 84 42 110 42 Z" fill="#0F172A" stroke="#E0F2FE" stroke-width="3"/>
+            <text x="110" y="65" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700" font-family="Prompt, sans-serif">ร.ร.คงคาราม</text>
+            <path d="M80 76 Q110 68 140 76 L136 116 Q110 140 84 116 Z" fill="url(#krShieldFill)" stroke="#F43F5E" stroke-width="3"/>
+            <text x="110" y="114" text-anchor="middle" fill="#0F172A" font-size="30" font-weight="800" font-family="Sarabun, serif">ค ร</text>
+            <path d="M32 174 Q110 198 188 174 L182 192 Q110 214 38 192 Z" fill="#E11D48" stroke="#FCE7F3" stroke-width="1.5"/>
+            <text x="110" y="193" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="700" font-family="Prompt, sans-serif">สุวิชาโน ภวํ โหติ</text>
+          </svg>
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-bold text-slate-800 leading-tight">
             ระบบบันทึกข้อมูลคนดีศรีคงคา
           </h1>
           <p class="text-xs text-slate-500 flex flex-wrap items-center gap-2">
-            <span>โรงเรียนคงคาราม • ปีการศึกษา <span id="headerAcademicYear" class="font-semibold text-sky-600">2569</span></span>
+            <span>โรงเรียนคงคาราม (กลุ่มบริหารงานบุคคล) • ปีการศึกษา <span id="headerAcademicYear" class="font-semibold text-sky-600">2569</span></span>
             <span id="connectionStatusChip" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px]">กำลังเชื่อมต่อ...</span>
           </p>
         </div>
@@ -912,6 +934,17 @@
               <input type="text" id="cfgAdminPass" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
             </div>
 
+            <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs font-bold text-sky-900">
+                  <i class="fa-solid fa-image text-sky-600 mr-1"></i>ปรับแต่งโลโก้โรงเรียน (ย่อขนาดอัตโนมัติเพื่อโหลดเร็ว)
+                </label>
+                <span id="logoSizeBadge" class="text-[11px] font-semibold text-emerald-700">ขนาดเหมาะสม (160×160 px)</span>
+              </div>
+              <input type="file" id="logoFileInput" accept="image/*" onchange="handleOptimizeLogoUpload(event)" class="block w-full text-xs text-slate-600 file:mr-2.5 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-sky-600 file:text-white">
+              <input type="hidden" id="cfgSchoolLogoData">
+            </div>
+
             <button onclick="saveAllAdminConfig()" class="w-full py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-semibold text-sm shadow-sm transition">
               <i class="fa-solid fa-check mr-1.5"></i>บันทึกการตั้งค่าเงื่อนไขและโควตา
             </button>
@@ -1098,7 +1131,7 @@
       </div>
 
       <div id="printArea" class="overflow-x-auto pb-8">
-        <div class="no-print max-w-[860px] mx-auto mb-3 px-4 py-2.5 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-sky-900 flex flex-wrap items-center justify-between gap-2">
+        <div class="hidden no-print max-w-[860px] mx-auto mb-3 px-4 py-2.5 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-sky-900 flex-wrap items-center justify-between gap-2">
           <span><i class="fa-solid fa-file-lines mr-1.5 text-sky-600"></i><b>มาตรฐานหนังสือราชการ A4:</b> ฟอนต์ TH SarabunPSK (หัวเรื่อง 20 pt / ตาราง 16 pt) | พบข้อมูล <b id="reportTotalCountBadge">0</b> รายการ</span>
           <span>กั้นหน้าซ้าย 3.0 ซม. | บน 2.5 ซม. | ขวา 2.0 ซม. | ล่าง 2.0 ซม.</span>
         </div>
@@ -1183,6 +1216,13 @@
     </section>
 
   </main>
+
+  <!-- ส่วนท้ายเว็บ (Footer) -->
+  <footer class="bg-white/80 border-t border-slate-200/80 py-4 px-4 text-center text-xs text-slate-500 no-print">
+    <div class="max-w-7xl mx-auto">
+      edit @2569 by Kru-Jaae
+    </div>
+  </footer>
 
   <!-- ป๊อปอัปแสดงเงื่อนไขการกรอกข้อมูล -->
   <div id="conditionModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
@@ -1287,7 +1327,53 @@
       loadInitialSystemData();
     }
 
+    function applyOptimizedLogoToHeader(logoDataUrl) {
+      const img = document.getElementById('schoolHeaderLogo');
+      if (!img) return;
+      if (logoDataUrl && logoDataUrl.startsWith('data:image/')) {
+        img.src = logoDataUrl;
+        img.style.display = '';
+        if (img.nextElementSibling) img.nextElementSibling.classList.add('hidden');
+      }
+    }
+
+    function handleOptimizeLogoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const tempImg = new Image();
+        tempImg.onload = function() {
+          const targetSize = 160;
+          const canvas = document.createElement('canvas');
+          canvas.width = targetSize;
+          canvas.height = targetSize;
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, targetSize, targetSize);
+
+          const scale = Math.min(targetSize / tempImg.width, targetSize / tempImg.height);
+          const drawW = tempImg.width * scale;
+          const drawH = tempImg.height * scale;
+          const offsetX = (targetSize - drawW) / 2;
+          const offsetY = (targetSize - drawH) / 2;
+          ctx.drawImage(tempImg, offsetX, offsetY, drawW, drawH);
+
+          const optimizedDataUrl = canvas.toDataURL('image/webp', 0.85);
+          const kbSize = Math.round((optimizedDataUrl.length * 3) / 4 / 1024);
+          document.getElementById('cfgSchoolLogoData').value = optimizedDataUrl;
+          document.getElementById('logoSizeBadge').textContent = `ย่อเหลือ ${targetSize}×${targetSize} px (~${kbSize} KB)`;
+          localStorage.setItem('KONDEE_OPTIMIZED_LOGO', optimizedDataUrl);
+          applyOptimizedLogoToHeader(optimizedDataUrl);
+          showToast(`บีบอัดโลโก้เหลือ ~${kbSize} KB เรียบร้อยแล้ว กดบันทึกการตั้งค่าเพื่อซิงก์`);
+        };
+        tempImg.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     window.onload = function() {
+      const cachedLogo = localStorage.getItem('KONDEE_OPTIMIZED_LOGO');
+      if (cachedLogo) applyOptimizedLogoToHeader(cachedLogo);
       loadInitialSystemData();
     };
 
@@ -1338,6 +1424,10 @@
 
           if (pubRes.sheetId && !appState.config.CUSTOM_SHEET_ID) {
             appState.config.CUSTOM_SHEET_ID = pubRes.sheetId;
+          }
+          if (appState.config.SCHOOL_LOGO_DATA) {
+            localStorage.setItem('KONDEE_OPTIMIZED_LOGO', appState.config.SCHOOL_LOGO_DATA);
+            applyOptimizedLogoToHeader(appState.config.SCHOOL_LOGO_DATA);
           }
 
           document.getElementById('headerAcademicYear').textContent = appState.config['ACADEMIC_YEAR'] || '2569';
@@ -2172,18 +2262,37 @@
 
     function exportAdminExcel(type) {
       const year = document.getElementById('dashboardYearFilter').value;
-      const lines = ['\uFEFFประเภทข้อมูล,ปีการศึกษา,วันที่บันทึก,กลุ่มสาระ/ชั้นห้อง,รหัสนักเรียน,คำนำหน้า,ชื่อ-นามสกุล,เลขที่,รายการแข่งขัน/เกรดเฉลี่ย,หมายเหตุ'];
-      if (type === 'fame' || type === 'all') {
-        filterRecordsByYear(appState.records.fame, year).forEach(r => lines.push(['ด้านสร้างชื่อเสียง', r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[9], r[10]].map(csvEscape).join(',')));
+      if (type === 'fame') {
+        const lines = ['\uFEFFที่,ปีการศึกษา,วันที่บันทึก,กลุ่มสาระการเรียนรู้,รหัส นร.,คำนำหน้า,ชื่อ-นามสกุล,เลขที่,ชั้น/ห้อง,รายการแข่งขัน,หมายเหตุ'];
+        filterRecordsByYear(appState.records.fame, year).forEach((r, idx) => {
+          lines.push([idx + 1, r[1], r[2], r[3], r[4], r[5], r[6], r[7], formatThaiRoom(r[8]), r[9], r[10]].map(csvEscape).join(','));
+        });
+        if (lines.length <= 1) return showToast('ไม่พบข้อมูลสำหรับส่งออก', true);
+        return downloadCsvFile(lines.join('\n'), `ด้านสร้างชื่อเสียง_ปี_${year}.csv`);
       }
-      if (type === 'academic' || type === 'all') {
-        filterRecordsByYear(appState.records.academic, year).forEach(r => lines.push(['ด้านผลการเรียนดี', r[1], r[2], r[3], r[4], r[5], r[6], r[7], `GPA ${r[8]}`, r[9]].map(csvEscape).join(',')));
+      if (type === 'academic') {
+        const lines = ['\uFEFFที่,ปีการศึกษา,วันที่บันทึก,ชั้น/ห้อง,รหัส นร.,คำนำหน้า,ชื่อ-นามสกุล,เลขที่,เกรดเฉลี่ย (GPA),หมายเหตุ,ผู้บันทึก'];
+        filterRecordsByYear(appState.records.academic, year).forEach((r, idx) => {
+          lines.push([idx + 1, r[1], r[2], formatThaiRoom(r[3]), r[4], r[5], r[6], r[7], r[8], r[9], r[10]].map(csvEscape).join(','));
+        });
+        if (lines.length <= 1) return showToast('ไม่พบข้อมูลสำหรับส่งออก', true);
+        return downloadCsvFile(lines.join('\n'), `ด้านผลการเรียนดี_ปี_${year}.csv`);
       }
-      if (type === 'moral' || type === 'all') {
-        filterRecordsByYear(appState.records.moral, year).forEach(r => lines.push(['ด้านคุณธรรมจริยธรรม', r[1], r[2], r[3], r[4], r[5], r[6], r[7], 'คุณธรรมฯ', r[8]].map(csvEscape).join(',')));
+      if (type === 'moral') {
+        const lines = ['\uFEFFที่,ปีการศึกษา,วันที่บันทึก,ชั้น/ห้อง,รหัส นร.,คำนำหน้า,ชื่อ-นามสกุล,เลขที่,พฤติกรรมเด่น / หมายเหตุ,ผู้บันทึก'];
+        filterRecordsByYear(appState.records.moral, year).forEach((r, idx) => {
+          lines.push([idx + 1, r[1], r[2], formatThaiRoom(r[3]), r[4], r[5], r[6], r[7], r[8], r[9]].map(csvEscape).join(','));
+        });
+        if (lines.length <= 1) return showToast('ไม่พบข้อมูลสำหรับส่งออก', true);
+        return downloadCsvFile(lines.join('\n'), `ด้านคุณธรรมจริยธรรม_ปี_${year}.csv`);
       }
+
+      const lines = ['\uFEFFประเภทข้อมูล,ปีการศึกษา,วันที่บันทึก,กลุ่มสาระ/ชั้นห้อง,รหัส นร.,คำนำหน้า,ชื่อ-นามสกุล,เลขที่,รายละเอียด (รายการแข่งขัน / เกรดเฉลี่ย / พฤติกรรมเด่น),หมายเหตุ'];
+      filterRecordsByYear(appState.records.fame, year).forEach(r => lines.push(['ด้านสร้างชื่อเสียง', r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[9], r[10]].map(csvEscape).join(',')));
+      filterRecordsByYear(appState.records.academic, year).forEach(r => lines.push(['ด้านผลการเรียนดี', r[1], r[2], formatThaiRoom(r[3]), r[4], r[5], r[6], r[7], `เกรดเฉลี่ย ${r[8]}`, r[9]].map(csvEscape).join(',')));
+      filterRecordsByYear(appState.records.moral, year).forEach(r => lines.push(['ด้านคุณธรรมจริยธรรม', r[1], r[2], formatThaiRoom(r[3]), r[4], r[5], r[6], r[7], r[8] || '-', '-'].map(csvEscape).join(',')));
       if (lines.length <= 1) return showToast('ไม่พบข้อมูลสำหรับส่งออก', true);
-      downloadCsvFile(lines.join('\n'), `รายงานคนดีศรีคงคา_${type}_ปี_${year}.csv`);
+      downloadCsvFile(lines.join('\n'), `รายงานคนดีศรีคงคา_รวมทุกประเภท_ปี_${year}.csv`);
     }
 
     function downloadStudentCsvTemplate() {
@@ -2358,6 +2467,7 @@
       document.getElementById('cfgPopupFame').value = appState.config.POPUP_FAME_CONDITION || '';
       document.getElementById('cfgPopupAdvisor').value = appState.config.POPUP_ADVISOR_CONDITION || '';
       document.getElementById('cfgAdminPass').value = appState.config.ADMIN_PASSWORD || '11052524';
+      document.getElementById('cfgSchoolLogoData').value = appState.config.SCHOOL_LOGO_DATA || localStorage.getItem('KONDEE_OPTIMIZED_LOGO') || '';
       document.getElementById('cfgSheetId').value = appState.config.CUSTOM_SHEET_ID || (INITIAL_SHEET_ID.includes('<?=') ? '' : INITIAL_SHEET_ID);
       document.getElementById('cfgWebAppUrl').value = getEffectiveGasUrl();
       document.getElementById('cfgDriveRootPath').value = appState.config.DRIVE_ROOT_PATH || 'ระบบบันทึกข้อมูลคนดีศรีคงคา_คลังเอกสาร';
@@ -2387,6 +2497,7 @@
         POPUP_FAME_CONDITION: document.getElementById('cfgPopupFame').value.trim(),
         POPUP_ADVISOR_CONDITION: document.getElementById('cfgPopupAdvisor').value.trim(),
         ADMIN_PASSWORD: document.getElementById('cfgAdminPass').value.trim(),
+        SCHOOL_LOGO_DATA: document.getElementById('cfgSchoolLogoData').value.trim(),
         customSheetId: document.getElementById('cfgSheetId').value.trim(),
         customWebAppUrl: webAppUrl,
         DRIVE_ROOT_PATH: document.getElementById('cfgDriveRootPath').value.trim(),
@@ -2656,9 +2767,23 @@
       const cat = document.getElementById('reportCategorySelect').value;
       const rows = getFilteredReportRows();
       if (!rows.length) return showToast('ไม่พบข้อมูลสำหรับส่งออก', true);
-      const lines = ['\uFEFFที่,รหัส นร.,ชั้น/ห้อง,ชื่อ-นามสกุล,รายการแข่งขัน/เกรดเฉลี่ย,หมายเหตุ'];
-      rows.forEach((r, idx) => lines.push([idx + 1, r.id, r.room, r.name, r.metric, r.note].map(csvEscape).join(',')));
-      downloadCsvFile(lines.join('\n'), `บัญชีรายชื่อ_${cat}_ปี_${year}.csv`);
+
+      let lines = [];
+      let filename = '';
+      if (cat === 'fame') {
+        lines = ['\uFEFFที่,รหัส นร.,ชั้น/ห้อง,ชื่อ-นามสกุล,รายการแข่งขัน,หมายเหตุ'];
+        rows.forEach((r, idx) => lines.push([idx + 1, r.id, r.room, r.name, r.competition, r.note].map(csvEscape).join(',')));
+        filename = `บัญชีรายชื่อ_ด้านสร้างชื่อเสียง_ปี_${year}.csv`;
+      } else if (cat === 'academic') {
+        lines = ['\uFEFFที่,รหัส นร.,ชั้น/ห้อง,ชื่อ-นามสกุล,วันที่บันทึก,เกรดเฉลี่ย (GPA),หมายเหตุ'];
+        rows.forEach((r, idx) => lines.push([idx + 1, r.id, r.room, r.name, r.date, r.gpa, r.note].map(csvEscape).join(',')));
+        filename = `บัญชีรายชื่อ_ด้านผลการเรียนดี_ปี_${year}.csv`;
+      } else {
+        lines = ['\uFEFFที่,รหัส นร.,ชั้น/ห้อง,ชื่อ-นามสกุล,วันที่บันทึก,พฤติกรรมเด่น / หมายเหตุ'];
+        rows.forEach((r, idx) => lines.push([idx + 1, r.id, r.room, r.name, r.date, r.note].map(csvEscape).join(',')));
+        filename = `บัญชีรายชื่อ_ด้านคุณธรรมจริยธรรม_ปี_${year}.csv`;
+      }
+      downloadCsvFile(lines.join('\n'), filename);
     }
 
     function parseDelimitedLine(line) {
