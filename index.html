@@ -712,386 +712,12 @@
             <h2 class="text-xl font-bold text-slate-800 mt-1">แผงควบคุมระบบ แดชบอร์ดสถิติ และฐานข้อมูล</h2>
             <p class="text-xs text-slate-500">เวอร์ชันโครงสร้างฐานข้อมูล: <span id="adminSchemaVersion" class="font-bold text-sky-600">v1.2</span></p>
           </div>
-          <button onclick="logoutUser()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-sm transition">
-            <i class="fa-solid fa-right-from-bracket mr-1"></i>ออกจากระบบ
-          </button>
-        </div>
-
-        <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-slate-100 shadow-sm">
-          <button type="button" onclick="switchAdminSubTab('overview')" id="adminSubTab-overview" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-sky-600 text-white shadow-sm transition">
-            <i class="fa-solid fa-chart-pie mr-1.5"></i>1. แดชบอร์ด & ติดตามการส่งข้อมูล
-          </button>
-          <button type="button" onclick="switchAdminSubTab('people')" id="adminSubTab-people" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-            <i class="fa-solid fa-users-gear mr-1.5"></i>2. จัดการข้อมูลนักเรียน (2,500+) & ครูที่ปรึกษา
-          </button>
-          <button type="button" onclick="switchAdminSubTab('system')" id="adminSubTab-system" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-            <i class="fa-solid fa-sliders mr-1.5"></i>3. ตั้งค่าเงื่อนไข & สำรองฐานข้อมูล
-          </button>
-        </div>
-
-        <!-- แท็บย่อยที่ 1: แดชบอร์ด -->
-        <div id="adminPanel-overview" class="space-y-6">
-          <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <h3 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-chart-column text-sky-600 mr-2"></i>แดชบอร์ดสรุปสถิติผู้ได้รับคัดเลือก</h3>
-              <select id="dashboardYearFilter" onchange="onDashboardYearChange()" class="rounded-xl border border-sky-200 bg-sky-50 text-sky-900 px-3 py-1.5 text-xs font-semibold">
-                <option value="2569">ปีการศึกษา 2569</option>
-              </select>
-            </div>
-            <div class="h-64 w-full">
-              <canvas id="adminStatsChart"></canvas>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-3xl p-6 border border-emerald-100 shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-file-excel text-emerald-600 mr-2"></i>ส่งออกข้อมูลเป็นไฟล์ Excel และพิมพ์รายงาน</h3>
-                <p class="text-xs text-slate-500">เลือกประเภทข้อมูลที่ต้องการดาวน์โหลดเป็นไฟล์ Excel</p>
-              </div>
-              <button type="button" onclick="switchMainTab('report')" class="px-4 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-semibold text-xs sm:text-sm transition">
-                <i class="fa-solid fa-print mr-1.5"></i>เปิดหน้าพิมพ์รายงาน A4 & เกียรติบัตร
-              </button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <button type="button" onclick="exportAdminExcel('fame')" class="p-3.5 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-left transition">
-                <span class="text-xs font-bold text-sky-800 block">1. ด้านสร้างชื่อเสียง (Excel)</span>
-              </button>
-              <button type="button" onclick="exportAdminExcel('academic')" class="p-3.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-left transition">
-                <span class="text-xs font-bold text-emerald-800 block">2. ด้านผลการเรียนดี (Excel)</span>
-              </button>
-              <button type="button" onclick="exportAdminExcel('moral')" class="p-3.5 rounded-2xl bg-pink-50 hover:bg-pink-100 border border-pink-200 text-left transition">
-                <span class="text-xs font-bold text-pink-800 block">3. ด้านคุณธรรมจริยธรรม (Excel)</span>
-              </button>
-              <button type="button" onclick="exportAdminExcel('all')" class="p-3.5 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-left transition">
-                <span class="text-xs font-bold text-amber-900 block">4. รวมทุกประเภททั้งหมด (Excel)</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-clipboard-user text-emerald-600 mr-2"></i>ติดตามสถานะการกรอกข้อมูลของครูที่ปรึกษารายห้อง</h3>
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <span id="advisorProgressSummary" class="px-3 py-1.5 rounded-xl bg-sky-50 text-sky-800 text-xs font-semibold">ส่งครบแล้ว 0 / 0 ห้อง</span>
-                <select id="advisorStatusFilter" onchange="renderAdvisorSubmissionStatus()" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-medium">
-                  <option value="all">แสดงทุกห้องเรียน</option>
-                  <option value="pending">ยังไม่กรอกข้อมูลเลย</option>
-                  <option value="partial">กรอกยังไม่ครบทั้ง 2 ด้าน</option>
-                  <option value="complete">กรอกครบทั้ง 2 ด้านแล้ว</option>
-                </select>
-              </div>
-            </div>
-            <div class="overflow-x-auto max-h-96 overflow-y-auto border border-slate-100 rounded-2xl">
-              <table class="w-full text-sm text-left border-collapse">
-                <thead class="sticky top-0 z-10">
-                  <tr class="bg-slate-100 text-slate-700 text-xs">
-                    <th class="p-3 text-center w-24">ชั้น/ห้อง</th>
-                    <th class="p-3">ครูที่ปรึกษาประจำชั้น</th>
-                    <th class="p-3 text-center w-36">ด้านผลการเรียนดี</th>
-                    <th class="p-3 text-center w-40">ด้านคุณธรรมจริยธรรม</th>
-                    <th class="p-3 text-center w-36">สถานะภาพรวม</th>
-                  </tr>
-                </thead>
-                <tbody id="advisorStatusTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- แท็บย่อยที่ 2: จัดการข้อมูลนักเรียน & ครูที่ปรึกษา -->
-        <div id="adminPanel-people" class="hidden space-y-6">
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h3 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-file-import text-sky-600 mr-2"></i>Import ข้อมูลนักเรียน (ชีต Students)</h3>
-                  <p class="text-xs text-slate-500">รองรับไฟล์ CSV หรือวางจาก Excel ครั้งละ 2,500+ รายชื่อ</p>
-                </div>
-                <button type="button" onclick="downloadStudentCsvTemplate()" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-semibold transition">
-                  <i class="fa-solid fa-download mr-1"></i>ไฟล์ตัวอย่าง CSV
-                </button>
-              </div>
-
-              <input type="file" id="studentCsvFileInput" accept=".csv,.txt" onchange="handleStudentCsvUpload(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-sky-100 file:text-sky-800">
-              <textarea id="studentPasteArea" rows="5" oninput="previewParsedStudents()" placeholder="ชั้น/ห้อง&#9;เลขที่&#9;รหัสนักเรียน&#9;คำนำหน้า&#9;ชื่อ&#9;นามสกุล&#10;ม.1/1&#9;1&#9;24148&#9;ด.ช.&#9;ณภัทร&#9;สังข์พุก" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono focus:ring-2 focus:ring-sky-300 outline-none"></textarea>
-
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span id="studentImportCountBadge" class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 font-medium">พร้อมนำเข้า 0 รายการ</span>
-                <label class="inline-flex items-center gap-1.5 text-slate-700 cursor-pointer">
-                  <input type="checkbox" id="chkReplaceStudents" class="rounded text-sky-600">
-                  <span>ล้างข้อมูลนักเรียนเดิมทั้งหมดก่อนบันทึก</span>
-                </label>
-              </div>
-
-              <button type="button" onclick="submitImportStudents()" id="btnImportStudents" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm shadow-sm transition">
-                <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>บันทึกข้อมูลนักเรียนลงฐานข้อมูล
-              </button>
-
-              <div class="pt-3 border-t border-slate-100 space-y-2">
-                <span class="text-xs font-bold text-slate-700 block">ตรวจสอบข้อมูลนักเรียนในระบบ (ทั้งหมด <span id="totalStudentsCount">0</span> คน)</span>
-                <input type="text" id="searchStudentDbInput" oninput="searchStudentDirectoryPreview()" placeholder="พิมพ์รหัสนักเรียน ชื่อ หรือห้องเรียน..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
-                <div id="studentSearchPreviewBox" class="max-h-40 overflow-y-auto text-xs space-y-1"></div>
-              </div>
-            </div>
-
-            <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h3 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-user-tie text-emerald-600 mr-2"></i>ข้อมูลครูที่ปรึกษา (ชีต Advisors)</h3>
-                  <p class="text-xs text-slate-500">นำเข้าจากไฟล์ Excel/CSV หรือแก้ไขรายห้อง</p>
-                </div>
-                <div class="flex flex-wrap gap-1.5">
-                  <button type="button" onclick="toggleAdvisorImportBox()" class="px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs font-semibold transition">
-                    <i class="fa-solid fa-file-import mr-1"></i>Import Excel / CSV
-                  </button>
-                  <button type="button" onclick="addAdvisorManageRow()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition">
-                    <i class="fa-solid fa-plus mr-1"></i>เพิ่มห้องเรียน
-                  </button>
-                </div>
-              </div>
-
-              <div id="advisorImportBox" class="hidden p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="text-xs font-bold text-emerald-900">นำเข้าข้อมูลครูที่ปรึกษา (ชั้น/ห้อง, ครูคนที่ 1, ครูคนที่ 2)</span>
-                  <button type="button" onclick="downloadAdvisorCsvTemplate()" class="px-2.5 py-1 rounded-lg bg-white text-emerald-800 border border-emerald-200 text-xs font-semibold">ไฟล์ตัวอย่าง CSV</button>
-                </div>
-                <input type="file" id="advisorCsvFileInput" accept=".csv,.txt" onchange="handleAdvisorCsvUpload(event)" class="block w-full text-xs text-slate-600">
-                <textarea id="advisorPasteArea" rows="3" placeholder="ม.1/1&#9;ครูสมชาย ใจดี&#9;ครูสมหญิง รักไทย" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono"></textarea>
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <label class="inline-flex items-center gap-1.5 text-xs text-slate-700">
-                    <input type="checkbox" id="chkReplaceAdvisors" class="rounded text-emerald-600">
-                    <span>แทนที่รายการห้องเรียนเดิมทั้งหมด</span>
-                  </label>
-                  <button type="button" onclick="applyImportedAdvisors()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">นำเข้าลงตาราง</button>
-                </div>
-              </div>
-
-              <input type="text" id="filterAdvisorManageInput" oninput="filterAdvisorManageRows()" placeholder="ค้นหาชั้น/ห้อง หรือชื่อครูที่ปรึกษา..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
-
-              <div class="overflow-x-auto max-h-80 overflow-y-auto border border-slate-100 rounded-2xl">
-                <table class="w-full text-xs text-left border-collapse">
-                  <thead class="sticky top-0 z-10 bg-emerald-50 text-emerald-900">
-                    <tr>
-                      <th class="p-2.5 w-24 text-center">ชั้น/ห้อง</th>
-                      <th class="p-2.5">ครูที่ปรึกษาคนที่ 1</th>
-                      <th class="p-2.5">ครูที่ปรึกษาคนที่ 2</th>
-                      <th class="p-2.5 w-12 text-center">ลบ</th>
-                    </tr>
-                  </thead>
-                  <tbody id="advisorManageRows" class="divide-y divide-slate-100"></tbody>
-                </table>
-              </div>
-
-              <button type="button" onclick="submitSaveAdvisors()" id="btnSaveAdvisors" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
-                <i class="fa-solid fa-floppy-disk mr-1.5"></i>บันทึกข้อมูลครูที่ปรึกษาลงฐานข้อมูล
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- แท็บย่อยที่ 3: ตั้งค่าเงื่อนไข การเชื่อมต่อ GitHub/GAS & สำรองฐานข้อมูล -->
-        <div id="adminPanel-system" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-4">
-            <h3 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-sliders text-pink-600 mr-2"></i>ตั้งค่าปีการศึกษา เงื่อนไข และโควตา</h3>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">ปีการศึกษาปัจจุบัน</label>
-                <select id="cfgAcademicYear" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold bg-sky-50/50"></select>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">โควตาคุณธรรมฯ (คน/ห้อง)</label>
-                <input type="number" min="1" max="10" id="cfgMoralQuota" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
-              </div>
-            </div>
-
-            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <label class="text-xs font-bold text-slate-700">จัดการรายการปีการศึกษาในระบบ</label>
-                <div class="flex items-center gap-1.5">
-                  <input type="text" id="newAcademicYearInput" placeholder="เช่น 2570" maxlength="4" class="w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-center font-semibold">
-                  <button type="button" onclick="addAcademicYearItem()" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-xs font-semibold">+ เพิ่มปี</button>
-                </div>
-              </div>
-              <div id="academicYearsManageList" class="flex flex-wrap gap-2"></div>
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">ข้อความเงื่อนไข: สารสนเทศกลุ่มสาระ (สร้างชื่อเสียง)</label>
-              <textarea id="cfgPopupFame" rows="3" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"></textarea>
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">ข้อความเงื่อนไข: ครูที่ปรึกษา (คนดีศรีคงคา)</label>
-              <textarea id="cfgPopupAdvisor" rows="3" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"></textarea>
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">เปลี่ยนรหัสผ่าน Admin</label>
-              <input type="text" id="cfgAdminPass" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
-            </div>
-
-            <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <label class="text-xs font-bold text-sky-900">
-                  <i class="fa-solid fa-image text-sky-600 mr-1"></i>ปรับแต่งโลโก้โรงเรียน (ย่อขนาดอัตโนมัติเพื่อโหลดเร็ว)
-                </label>
-                <span id="logoSizeBadge" class="text-[11px] font-semibold text-emerald-700">ขนาดเหมาะสม (160×160 px)</span>
-              </div>
-              <input type="file" id="logoFileInput" accept="image/*" onchange="handleOptimizeLogoUpload(event)" class="block w-full text-xs text-slate-600 file:mr-2.5 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-sky-600 file:text-white">
-              <input type="hidden" id="cfgSchoolLogoData">
-            </div>
-
-            <button onclick="saveAllAdminConfig()" class="w-full py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-semibold text-sm shadow-sm transition">
-              <i class="fa-solid fa-check mr-1.5"></i>บันทึกการตั้งค่าเงื่อนไขและโควตา
-            </button>
-          </div>
-
-          <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-4">
-            <h3 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-database text-emerald-600 mr-2"></i>เชื่อมต่อฐานข้อมูล การจัดการไฟล์ และสำรองข้อมูล</h3>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Google Sheet ID ฐานข้อมูลหลัก</label>
-              <input type="text" id="cfgSheetId" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono">
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script Web App URL (สำหรับเชื่อมต่อจาก GitHub Pages)</label>
-              <input type="text" id="cfgWebAppUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono">
-            </div>
-
-            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-folder-tree text-amber-500 mr-1"></i>ระบบจัดเก็บไฟล์และสร้างโฟลเดอร์อัตโนมัติ (Google Drive)</span>
-                <a id="driveRootLinkBadge" href="#" target="_blank" class="hidden text-xs font-semibold text-sky-600 hover:underline">เปิดโฟลเดอร์ใน Drive</a>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อโฟลเดอร์หลัก (Root Folder Path)</label>
-                <input type="text" id="cfgDriveRootPath" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs">
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Google Drive Folder ID ปลายทาง</label>
-                <input type="text" id="cfgDriveFolderId" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono">
-              </div>
-              <button type="button" onclick="triggerInitDriveFolders()" id="btnInitDriveFolders" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs shadow-xs transition">
-                <i class="fa-solid fa-folder-plus mr-1.5"></i>ตรวจสอบและสร้างโฟลเดอร์ย่อย (แยกปีการศึกษา / หมวดหมู่) อัตโนมัติ
-              </button>
-            </div>
-
-            <div class="pt-2 space-y-2.5">
-              <button onclick="triggerSchemaMigration()" id="btnSchemaMigrate" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm shadow-sm transition">
-                🔄 อัปเกรดโครงสร้างฐานข้อมูล (Schema Migration)
-              </button>
-              <button onclick="triggerManualBackup()" id="btnBackupNow" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
-                <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>สำรองข้อมูลสแนปช็อตลง Google Drive ทันที
-              </button>
-            </div>
-
-            <div class="pt-3 border-t border-slate-100">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-bold text-slate-700">ประวัติการสำรองข้อมูล (Restore)</span>
-                <button onclick="loadBackupFiles()" class="text-xs text-sky-600 hover:underline">รีเฟรช</button>
-              </div>
-              <div id="backupFilesList" class="max-h-32 overflow-y-auto space-y-1.5 text-xs"></div>
-            </div>
-          </div>
-
-          <!-- จัดการรหัสผ่านผู้ใช้งาน -->
-          <div class="lg:col-span-2 bg-white rounded-3xl p-6 border border-sky-100 shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-key text-amber-500 mr-2"></i>จัดการรหัสผ่านผู้กรอกข้อมูล (สารสนเทศกลุ่มสาระ & ครูที่ปรึกษา)</h3>
-              </div>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="togglePasswordImportBox()" class="px-3.5 py-2 rounded-xl bg-sky-100 text-sky-800 text-xs font-semibold">Import รหัสผ่าน (CSV/Excel)</button>
-                <button type="button" onclick="exportPasswordsForDistribution()" class="px-3.5 py-2 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-semibold">ส่งออกตารางรหัสผ่านแจกครู (CSV)</button>
-              </div>
-            </div>
-
-            <div id="passwordImportBox" class="hidden p-4 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-3">
-              <div class="flex justify-between items-center">
-                <span class="text-xs font-bold text-sky-900">นำเข้ารหัสผ่าน (ประเภท [dept/advisor], กลุ่มสาระหรือชั้น/ห้อง, ชื่อผู้รับผิดชอบ, รหัสผ่าน)</span>
-                <button type="button" onclick="downloadPasswordCsvTemplate()" class="px-3 py-1 rounded-xl bg-white text-sky-700 border border-sky-200 text-xs font-semibold">ไฟล์ตัวอย่าง CSV</button>
-              </div>
-              <input type="file" id="passwordCsvFileInput" accept=".csv,.txt" onchange="handlePasswordCsvUpload(event)" class="block w-full text-xs text-slate-600">
-              <textarea id="passwordPasteArea" rows="3" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono"></textarea>
-              <div class="flex justify-end gap-2">
-                <button type="button" onclick="applyImportedPasswords()" class="px-4 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-semibold">นำเข้าและบันทึกรหัสผ่าน</button>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap gap-2">
-              <select id="filterPasswordRole" onchange="renderPasswordManageTable()" class="rounded-xl border border-slate-200 px-3 py-2 text-xs">
-                <option value="all">แสดงทุกประเภท</option>
-                <option value="dept">เฉพาะสารสนเทศกลุ่มสาระ</option>
-                <option value="advisor">เฉพาะครูที่ปรึกษา</option>
-              </select>
-              <input type="text" id="filterPasswordSearch" oninput="renderPasswordManageTable()" placeholder="ค้นหากลุ่มสาระ ชั้น/ห้อง หรือชื่อครู..." class="flex-grow rounded-xl border border-slate-200 px-3 py-2 text-xs">
-            </div>
-
-            <div class="overflow-x-auto max-h-80 overflow-y-auto border border-slate-100 rounded-2xl">
-              <table class="w-full text-xs text-left border-collapse">
-                <thead class="sticky top-0 z-10 bg-slate-100 text-slate-700">
-                  <tr>
-                    <th class="p-2.5 w-32 text-center">ประเภท</th>
-                    <th class="p-2.5 w-56">กลุ่มสาระ / ชั้นห้อง</th>
-                    <th class="p-2.5">ชื่อผู้รับผิดชอบ</th>
-                    <th class="p-2.5 w-44">รหัสผ่านเข้าใช้งาน *</th>
-                  </tr>
-                </thead>
-                <tbody id="passwordManageTableBody" class="divide-y divide-slate-100"></tbody>
-              </table>
-            </div>
-
-            <div class="flex justify-end">
-              <button type="button" onclick="savePasswordTableChanges()" id="btnSavePasswordsTable" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
-                <i class="fa-solid fa-floppy-disk mr-1.5"></i>บันทึกการแก้ไขรหัสผ่านทั้งหมด
-              </button>
-            </div>
-          </div>
-
-          <!-- จัดการประกาศหน้าแรก -->
-          <div class="lg:col-span-2 bg-white rounded-3xl p-6 border border-emerald-100 shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-bullhorn text-sky-600 mr-2"></i>จัดการประกาศและกำหนดการหน้าแรก</h3>
-              </div>
-              <button type="button" onclick="addAnnouncementManageRow()" class="px-3.5 py-2 rounded-xl bg-sky-100 text-sky-800 text-xs font-semibold">+ เพิ่มประกาศใหม่</button>
-            </div>
-            <div id="announcementManageList" class="space-y-3"></div>
-            <div class="flex justify-end pt-2">
-              <button type="button" onclick="saveAnnouncementsFromAdmin()" id="btnSaveAnnouncements" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
-                <i class="fa-solid fa-floppy-disk mr-1.5"></i>บันทึกประกาศหน้าแรกทั้งหมด
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. แท็บรายงานราชการ A4 และเกียรติบัตร -->
-    <section id="tab-report" class="hidden space-y-6">
-      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-sm space-y-4 no-print">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 class="text-xl font-bold text-slate-800">ระบบออกรายงานมาตรฐานราชการ A4</h2>
-            <p class="text-xs text-slate-500">เลือกปีการศึกษา ประเภทข้อมูล และตัวกรองเพื่อออกรายงานบัญชีรายชื่อ</p>
-          </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="togglePrintMode('table')" id="btnModeTable" class="hidden px-4 py-2 rounded-xl bg-sky-600 text-white text-sm font-semibold transition">
-              <i class="fa-solid fa-table mr-1.5"></i>แบบบัญชีรายชื่อ A4
+            <button type="button" onclick="openMainGoogleSheet()" id="btnOpenMainSheetTop" class="px-4 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-semibold text-xs sm:text-sm shadow-xs transition">
+              <i class="fa-solid fa-table-cells text-emerald-700 mr-1.5"></i>เปิดฐานข้อมูล Google Sheets
             </button>
-            <button onclick="togglePrintMode('cert')" id="btnModeCert" class="hidden px-4 py-2 rounded-xl bg-amber-100 text-amber-900 text-sm font-semibold transition">
-              <i class="fa-solid fa-certificate mr-1.5"></i>แบบเกียรติบัตรรายบุคคล
-            </button>
-            <button onclick="exportCurrentReportExcel()" id="btnExportReportExcel" class="hidden px-4 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 text-sm font-semibold transition">
-              <i class="fa-solid fa-file-excel text-emerald-600 mr-1.5"></i>ส่งออก Excel
-            </button>
-            <button onclick="window.print()" id="btnPrintReport" class="hidden px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
-              <i class="fa-solid fa-print mr-1.5"></i>สั่งพิมพ์เอกสาร (Print)
+            <button onclick="logoutUser()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-sm transition">
+              <i class="fa-solid fa-right-from-bracket mr-1"></i>ออกจากระบบ
             </button>
           </div>
         </div>
@@ -1125,22 +751,22 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">4. ค้นหาชื่อ / รหัส / ห้องเรียน</label>
-            <input type="text" id="reportSearchInput" oninput="renderReportPreview()" placeholder="พิมพ์คำค้นหา..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-300 outline-none">
-          </div>
-        </div>
-      </div>
+          <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-4">
+            <h3 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-database text-emerald-600 mr-2"></i>เชื่อมต่อฐานข้อมูล การจัดการไฟล์ และสำรองข้อมูล</h3>
 
-      <div id="printArea" class="overflow-x-auto pb-8">
-        <div class="hidden no-print max-w-[860px] mx-auto mb-3 px-4 py-2.5 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-sky-900 flex-wrap items-center justify-between gap-2">
-          <span><i class="fa-solid fa-file-lines mr-1.5 text-sky-600"></i><b>มาตรฐานหนังสือราชการ A4:</b> ฟอนต์ TH SarabunPSK (หัวเรื่อง 20 pt / ตาราง 16 pt) | พบข้อมูล <b id="reportTotalCountBadge">0</b> รายการ</span>
-          <span>กั้นหน้าซ้าย 3.0 ซม. | บน 2.5 ซม. | ขวา 2.0 ซม. | ล่าง 2.0 ซม.</span>
-        </div>
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label class="block text-xs font-semibold text-slate-700">Google Sheet ID ฐานข้อมูลหลัก</label>
+                <button type="button" onclick="openMainGoogleSheet()" class="text-xs font-semibold text-emerald-700 hover:underline flex items-center gap-1">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i>เปิด Google Sheets
+                </button>
+              </div>
+              <input type="text" id="cfgSheetId" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono">
+            </div>
 
-        <div class="gov-report-wrapper">
-          <div id="a4TableContainer" class="gov-report-paper">
-            <div class="text-center mb-4">
-              <h1 id="reportMainTitle">บัญชีรายชื่อนักเรียนผู้ได้รับรางวัลด้านสร้างชื่อเสียง (รางวัลชนะเลิศ)</h1>
-              <h2 id="reportSubTitle">โรงเรียนคงคาราม ประจำปีการศึกษา 2569</h2>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script Web App URL (สำหรับเชื่อมต่อจาก GitHub Pages)</label>
+              <input type="text" id="cfgWebAppUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono">
             </div>
 
             <div class="gov-table-scroll overflow-x-auto">
@@ -2485,11 +2111,15 @@
       }
     }
 
-    function saveAllAdminConfig() {
-      const webAppUrl = document.getElementById('cfgWebAppUrl').value.trim();
-      if (webAppUrl && webAppUrl.startsWith('http')) {
-        localStorage.setItem('KONDEE_GAS_WEBAPP_URL', webAppUrl);
+    function openMainGoogleSheet() {
+      const inputVal = document.getElementById('cfgSheetId') ? document.getElementById('cfgSheetId').value.trim() : '';
+      const sheetId = inputVal || appState.config.CUSTOM_SHEET_ID || (INITIAL_SHEET_ID.includes('<?=') ? '' : INITIAL_SHEET_ID);
+      if (!sheetId) {
+        showToast('ยังไม่มี Google Sheet ID ในระบบ กรุณากดเชื่อมต่อหรือระบุ Sheet ID ก่อน', true);
+        return;
       }
+      window.open(`https://docs.google.com/spreadsheets/d/${sheetId}/edit`, '_blank', 'noopener');
+    }
       const settingsObj = {
         ACADEMIC_YEAR: document.getElementById('cfgAcademicYear').value.trim(),
         ACADEMIC_YEARS_LIST: appState.availableYears.join(','),
