@@ -171,7 +171,7 @@
        (เมื่อนำขึ้น GitHub สามารถวางลิงก์ Web App URL ที่นี่ หรือตั้งค่าผ่านหน้าเว็บ)
        ======================================================================== -->
   <script>
-    const GITHUB_DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzzAtRLPaZUDTaoIV-P7s43XLM8rmL51c-49Ty0F3Bjf6xYYECu37vgdMEYUSdYwBDz/exec"; // <-- วางลิงก์ Web App URL จาก Google Apps Script ที่นี่ (ถ้าโฮสต์บน GitHub)
+    const GITHUB_DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzzAtRLPaZUDTaoIV-P7s43XLM8rmL51c-49Ty0F3Bjf6xYYECu37vgdMEYUSdYwBDz/exec";
     const INITIAL_SHEET_ID = "<?= initialSheetId ?>";
     const INITIAL_WEBAPP_URL = "<?= initialWebAppUrl ?>";
   </script>
@@ -505,6 +505,33 @@
             </button>
           </div>
         </div>
+
+        <!-- ตารางแสดงรายการที่บันทึกไปแล้ว (ด้านสร้างชื่อเสียง) -->
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sky-100 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center text-xs"><i class="fa-solid fa-list-check"></i></span>
+              รายการข้อมูลที่บันทึกเข้าสู่ระบบแล้ว (กลุ่มสาระฯ นี้)
+            </h3>
+            <span id="savedFameCountBadge" class="px-3 py-1 rounded-full bg-sky-50 text-sky-800 text-xs font-semibold">ทั้งหมด 0 รายการ</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-700 border-b border-slate-200 text-xs">
+                  <th class="p-3 w-12 text-center">ที่</th>
+                  <th class="p-3 w-28 text-center">รหัสนักเรียน</th>
+                  <th class="p-3 w-56">ชื่อ - นามสกุล</th>
+                  <th class="p-3 w-24 text-center">ชั้น/ห้อง</th>
+                  <th class="p-3">รายการแข่งขัน (รางวัลชนะเลิศ)</th>
+                  <th class="p-3 w-44">หมายเหตุ</th>
+                  <th class="p-3 w-36 text-center">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="savedFameTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
 
       <!-- พื้นที่ทำงาน B: ครูที่ปรึกษา -->
@@ -562,6 +589,31 @@
               <i class="fa-solid fa-floppy-disk mr-1.5"></i>บันทึกข้อมูลผลการเรียนดี
             </button>
           </div>
+
+          <!-- ตารางแสดงรายการที่บันทึกไปแล้ว (ด้านผลการเรียนดี) -->
+          <div class="mt-6 pt-5 border-t border-slate-100 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-list-check text-emerald-600"></i>รายชื่อด้านผลการเรียนดีที่บันทึกไปแล้ว (ห้องเรียนนี้)
+              </h4>
+              <span id="savedAcademicCountBadge" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-semibold">ทั้งหมด 0 รายการ</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-700 border-b border-slate-200 text-xs">
+                    <th class="p-2.5 w-12 text-center">ที่</th>
+                    <th class="p-2.5 w-28 text-center">รหัสนักเรียน</th>
+                    <th class="p-2.5 w-60">ชื่อ - นามสกุล</th>
+                    <th class="p-2.5 w-28 text-center">เกรดเฉลี่ย</th>
+                    <th class="p-2.5">หมายเหตุ</th>
+                    <th class="p-2.5 w-36 text-center">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="savedAcademicTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
 
         <div id="advisorForm-moral" class="hidden bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-sm">
@@ -590,6 +642,30 @@
             <button type="button" onclick="submitMoralForm()" id="btnSubmitMoral" class="px-6 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-semibold text-sm shadow-sm transition">
               <i class="fa-solid fa-floppy-disk mr-1.5"></i>บันทึกข้อมูลคุณธรรมจริยธรรม
             </button>
+          </div>
+
+          <!-- ตารางแสดงรายการที่บันทึกไปแล้ว (ด้านคุณธรรมจริยธรรม) -->
+          <div class="mt-6 pt-5 border-t border-slate-100 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-list-check text-pink-600"></i>รายชื่อด้านคุณธรรมจริยธรรมที่บันทึกไปแล้ว (ห้องเรียนนี้)
+              </h4>
+              <span id="savedMoralCountBadge" class="px-3 py-1 rounded-full bg-pink-50 text-pink-800 text-xs font-semibold">ทั้งหมด 0 รายการ</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-700 border-b border-slate-200 text-xs">
+                    <th class="p-2.5 w-12 text-center">ที่</th>
+                    <th class="p-2.5 w-28 text-center">รหัสนักเรียน</th>
+                    <th class="p-2.5 w-60">ชื่อ - นามสกุล</th>
+                    <th class="p-2.5">พฤติกรรมเด่น / หมายเหตุ</th>
+                    <th class="p-2.5 w-36 text-center">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="savedMoralTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -1486,6 +1562,7 @@
         document.getElementById('deptWorkspaceTitle').textContent = user.dept;
         document.getElementById('fameInputRows').innerHTML = '';
         addFameRow();
+        renderSavedDeptRecords();
         openConditionModal();
       } else if (user.role === 'advisor') {
         document.getElementById('workspace-advisor').classList.remove('hidden');
@@ -1497,6 +1574,7 @@
         document.getElementById('academicInputRows').innerHTML = '';
         addAcademicRow();
         renderMoralRows(quota);
+        renderSavedAdvisorRecords();
         openConditionModal();
       } else if (user.role === 'admin') {
         document.getElementById('workspace-admin').classList.remove('hidden');
@@ -1756,11 +1834,222 @@
       callBackend('getAllRecordsData').then(data => {
         appState.records = data || { fame: [], academic: [], moral: [] };
         updatePublicYearStats();
-        if (appState.currentUser && appState.currentUser.role === 'admin') {
-          renderAdminChart();
-          renderAdvisorSubmissionStatus();
+        if (appState.currentUser) {
+          if (appState.currentUser.role === 'dept') renderSavedDeptRecords();
+          else if (appState.currentUser.role === 'advisor') renderSavedAdvisorRecords();
+          else if (appState.currentUser.role === 'admin') {
+            renderAdminChart();
+            renderAdvisorSubmissionStatus();
+          }
         }
-      }).catch(() => {});
+      }).catch(() => {
+        if (appState.currentUser) {
+          if (appState.currentUser.role === 'dept') renderSavedDeptRecords();
+          else if (appState.currentUser.role === 'advisor') renderSavedAdvisorRecords();
+        }
+      });
+    }
+
+    // --- แสดง แก้ไข และลบ รายการที่บันทึกไปแล้วด้านล่างแบบฟอร์ม ---
+    function escapeHtmlAttr(val) {
+      return String(val || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderSavedDeptRecords() {
+      const tbody = document.getElementById('savedFameTableBody');
+      const badge = document.getElementById('savedFameCountBadge');
+      if (!tbody || !appState.currentUser) return;
+      const activeYear = String(appState.config.ACADEMIC_YEAR || '2569').trim();
+      const deptName = String(appState.currentUser.dept || '').trim();
+      const list = (appState.records.fame || []).filter(r =>
+        String(r[1]).trim() === activeYear && String(r[3]).trim() === deptName
+      );
+      if (badge) badge.textContent = `ทั้งหมด ${list.length} รายการ`;
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-slate-400">ยังไม่มีรายการที่บันทึกในกลุ่มสาระฯ นี้</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map((r, idx) => `
+        <tr id="saved-row-fame-${r[0]}" class="hover:bg-sky-50/40">
+          <td class="p-2.5 text-center font-semibold text-slate-500">${idx + 1}</td>
+          <td class="p-2.5 text-center font-mono text-slate-700 cell-id">${r[4]}</td>
+          <td class="p-2.5 font-medium text-slate-800 cell-name">${r[6]}</td>
+          <td class="p-2.5 text-center text-slate-600 cell-room">${formatThaiRoom(r[8])}</td>
+          <td class="p-2.5 text-slate-800 cell-comp">${r[9]}</td>
+          <td class="p-2.5 text-slate-600 cell-note">${r[10] || '-'}</td>
+          <td class="p-2.5 text-center space-x-1 cell-actions">
+            <button type="button" onclick="enableInlineEditRecord('fame', '${r[0]}')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold transition">แก้ไข</button>
+            <button type="button" onclick="promptDeleteSavedRecord(this, 'fame', '${r[0]}')" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-semibold transition">ลบ</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderSavedAdvisorRecords() {
+      if (!appState.currentUser) return;
+      const activeYear = String(appState.config.ACADEMIC_YEAR || '2569').trim();
+      const room = formatThaiRoom(appState.currentUser.room);
+
+      const acadTbody = document.getElementById('savedAcademicTableBody');
+      const acadBadge = document.getElementById('savedAcademicCountBadge');
+      const acadList = (appState.records.academic || []).filter(r =>
+        String(r[1]).trim() === activeYear && formatThaiRoom(r[3]) === room
+      );
+      if (acadBadge) acadBadge.textContent = `ทั้งหมด ${acadList.length} รายการ`;
+      if (acadTbody) {
+        acadTbody.innerHTML = !acadList.length
+          ? '<tr><td colspan="6" class="p-4 text-center text-slate-400">ยังไม่มีรายการด้านผลการเรียนดีที่บันทึกในห้องเรียนนี้</td></tr>'
+          : acadList.map((r, idx) => `
+              <tr id="saved-row-academic-${r[0]}" class="hover:bg-emerald-50/40">
+                <td class="p-2.5 text-center font-semibold text-slate-500">${idx + 1}</td>
+                <td class="p-2.5 text-center font-mono text-slate-700 cell-id">${r[4]}</td>
+                <td class="p-2.5 font-medium text-slate-800 cell-name">${r[6]}</td>
+                <td class="p-2.5 text-center font-semibold text-emerald-700 cell-gpa">${r[8]}</td>
+                <td class="p-2.5 text-slate-600 cell-note">${r[9] || '-'}</td>
+                <td class="p-2.5 text-center space-x-1 cell-actions">
+                  <button type="button" onclick="enableInlineEditRecord('academic', '${r[0]}')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold transition">แก้ไข</button>
+                  <button type="button" onclick="promptDeleteSavedRecord(this, 'academic', '${r[0]}')" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-semibold transition">ลบ</button>
+                </td>
+              </tr>
+            `).join('');
+      }
+
+      const moralTbody = document.getElementById('savedMoralTableBody');
+      const moralBadge = document.getElementById('savedMoralCountBadge');
+      const moralList = (appState.records.moral || []).filter(r =>
+        String(r[1]).trim() === activeYear && formatThaiRoom(r[3]) === room
+      );
+      if (moralBadge) moralBadge.textContent = `ทั้งหมด ${moralList.length} รายการ`;
+      if (moralTbody) {
+        moralTbody.innerHTML = !moralList.length
+          ? '<tr><td colspan="5" class="p-4 text-center text-slate-400">ยังไม่มีรายการด้านคุณธรรมจริยธรรมที่บันทึกในห้องเรียนนี้</td></tr>'
+          : moralList.map((r, idx) => `
+              <tr id="saved-row-moral-${r[0]}" class="hover:bg-pink-50/40">
+                <td class="p-2.5 text-center font-semibold text-slate-500">${idx + 1}</td>
+                <td class="p-2.5 text-center font-mono text-slate-700 cell-id">${r[4]}</td>
+                <td class="p-2.5 font-medium text-slate-800 cell-name">${r[6]}</td>
+                <td class="p-2.5 text-slate-600 cell-note">${r[8] || '-'}</td>
+                <td class="p-2.5 text-center space-x-1 cell-actions">
+                  <button type="button" onclick="enableInlineEditRecord('moral', '${r[0]}')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold transition">แก้ไข</button>
+                  <button type="button" onclick="promptDeleteSavedRecord(this, 'moral', '${r[0]}')" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-semibold transition">ลบ</button>
+                </td>
+              </tr>
+            `).join('');
+      }
+    }
+
+    function enableInlineEditRecord(category, recordId) {
+      const tr = document.getElementById(`saved-row-${category}-${recordId}`);
+      if (!tr) return;
+      const curId = tr.querySelector('.cell-id').textContent.trim();
+      const curNote = tr.querySelector('.cell-note').textContent.trim();
+      const noteVal = curNote === '-' ? '' : curNote;
+
+      tr.querySelector('.cell-id').innerHTML = `<input type="text" value="${escapeHtmlAttr(curId)}" oninput="previewInlineEditStudent(this, '${category}', '${recordId}')" class="edit-id w-24 text-center rounded-lg border border-amber-300 bg-amber-50/50 px-2 py-1 text-xs font-mono">`;
+
+      if (category === 'fame') {
+        const curComp = tr.querySelector('.cell-comp').textContent.trim();
+        tr.querySelector('.cell-comp').innerHTML = `<input type="text" value="${escapeHtmlAttr(curComp)}" class="edit-comp w-full rounded-lg border border-amber-300 bg-amber-50/50 px-2.5 py-1 text-xs">`;
+      } else if (category === 'academic') {
+        const curGpa = tr.querySelector('.cell-gpa').textContent.trim();
+        tr.querySelector('.cell-gpa').innerHTML = `<input type="number" step="0.01" min="0" max="4.00" value="${escapeHtmlAttr(curGpa)}" class="edit-gpa w-20 text-center rounded-lg border border-amber-300 bg-amber-50/50 px-2 py-1 text-xs">`;
+      }
+
+      tr.querySelector('.cell-note').innerHTML = `<input type="text" value="${escapeHtmlAttr(noteVal)}" class="edit-note w-full rounded-lg border border-amber-300 bg-amber-50/50 px-2.5 py-1 text-xs">`;
+      tr.querySelector('.cell-actions').innerHTML = `
+        <button type="button" onclick="saveInlineEditRecord('${category}', '${recordId}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition">บันทึก</button>
+        <button type="button" onclick="cancelInlineEditRecord('${category}')" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold transition">ยกเลิก</button>
+      `;
+    }
+
+    function previewInlineEditStudent(inputEl, category, recordId) {
+      const tr = document.getElementById(`saved-row-${category}-${recordId}`);
+      if (!tr) return;
+      const st = appState.studentMap[inputEl.value.trim()];
+      const nameCell = tr.querySelector('.cell-name');
+      const roomCell = tr.querySelector('.cell-room');
+      if (st) {
+        nameCell.textContent = st.fullName;
+        nameCell.className = 'p-2.5 font-semibold text-emerald-700 cell-name';
+        if (roomCell) roomCell.textContent = st.room;
+      } else {
+        nameCell.textContent = 'ไม่พบรหัสนี้';
+        nameCell.className = 'p-2.5 font-medium text-rose-500 cell-name';
+      }
+    }
+
+    function cancelInlineEditRecord(category) {
+      if (category === 'fame') renderSavedDeptRecords();
+      else renderSavedAdvisorRecords();
+    }
+
+    function saveInlineEditRecord(category, recordId) {
+      const tr = document.getElementById(`saved-row-${category}-${recordId}`);
+      if (!tr) return;
+      const newId = tr.querySelector('.edit-id').value.trim();
+      const st = appState.studentMap[newId];
+      if (!st) return showToast(`ไม่พบรหัสนักเรียน "${newId}" ในระบบ`, true);
+
+      const updatedFields = {
+        studentId: st.id,
+        prefix: st.prefix,
+        fullName: st.fullName,
+        number: st.number,
+        room: st.room,
+        note: tr.querySelector('.edit-note').value.trim()
+      };
+
+      if (category === 'fame') {
+        const comp = tr.querySelector('.edit-comp').value.trim();
+        if (!comp) return showToast('กรุณากรอกรายการแข่งขัน', true);
+        updatedFields.competition = comp;
+      } else if (category === 'academic') {
+        const gpa = tr.querySelector('.edit-gpa').value.trim();
+        if (!gpa) return showToast('กรุณากรอกเกรดเฉลี่ย', true);
+        updatedFields.gpa = gpa;
+      }
+
+      callBackend('updateRecordItem', [category, recordId, updatedFields])
+        .then(res => {
+          showToast(res.message, !res.success);
+          if (res.success) refreshAllRecords();
+        })
+        .catch(() => {
+          // อัปเดตในหน่วยความจำกรณีโหมดออฟไลน์
+          const arr = appState.records[category] || [];
+          const row = arr.find(r => String(r[0]) === String(recordId));
+          if (row) {
+            row[4] = st.id; row[5] = st.prefix; row[6] = st.fullName; row[7] = st.number;
+            if (category === 'fame') { row[8] = st.room; row[9] = updatedFields.competition; row[10] = updatedFields.note; }
+            else if (category === 'academic') { row[8] = updatedFields.gpa; row[9] = updatedFields.note; }
+            else { row[8] = updatedFields.note; }
+          }
+          cancelInlineEditRecord(category);
+          showToast('อัปเดตแก้ไขข้อมูลเรียบร้อยแล้ว');
+        });
+    }
+
+    function promptDeleteSavedRecord(btn, category, recordId) {
+      const cell = btn.closest('.cell-actions');
+      if (!cell) return;
+      cell.innerHTML = `
+        <button type="button" onclick="confirmDeleteSavedRecord('${category}', '${recordId}')" class="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold transition">ยืนยันลบ</button>
+        <button type="button" onclick="cancelInlineEditRecord('${category}')" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold transition">ยกเลิก</button>
+      `;
+    }
+
+    function confirmDeleteSavedRecord(category, recordId) {
+      callBackend('deleteRecordItem', [category, recordId])
+        .then(res => {
+          showToast(res.message, !res.success);
+          if (res.success) refreshAllRecords();
+        })
+        .catch(() => {
+          appState.records[category] = (appState.records[category] || []).filter(r => String(r[0]) !== String(recordId));
+          cancelInlineEditRecord(category);
+          updatePublicYearStats();
+          showToast('ลบรายการข้อมูลเรียบร้อยแล้ว');
+        });
     }
 
     function populateYearSelectors() {
