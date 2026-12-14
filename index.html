@@ -1,0 +1,2395 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบบันทึกข้อมูลคนดีศรีคงคา | โรงเรียนคงคาราม</title>
+  <!-- เริ่มต้นส่วนตั้งค่า PWA / ไอคอนบนมือถือ -->
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#1a73e8">
+
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Fix1204">
+  <link rel="apple-touch-icon" href="./icon-192x192.png">
+  <!-- สิ้นสุดส่วนตั้งค่า PWA / ไอคอนบนมือถือ -->
+  <!-- โหลด Tailwind CSS และ Google Fonts (Sarabun & Prompt) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <!-- Chart.js สำหรับแดชบอร์ดสถิติ -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root {
+      --pastel-blue: #E0F2FE;
+      --pastel-blue-dark: #0284C7;
+      --pastel-mint: #DCFCE7;
+      --pastel-mint-dark: #15803D;
+      --pastel-rose: #FCE7F3;
+      --pastel-rose-dark: #BE185D;
+      --bg-soft: #F8FAFC;
+    }
+
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: var(--bg-soft);
+      color: #1E293B;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    @media screen {
+      html { font-size: 16px; }
+      .text-xs { font-size: 0.9rem !important; line-height: 1.45 !important; }
+      .text-sm { font-size: 1rem !important; line-height: 1.5 !important; }
+      .text-base { font-size: 1.08rem !important; line-height: 1.55 !important; }
+      input, select, textarea { font-size: 0.98rem !important; }
+      table th, table td { font-size: 0.95rem !important; }
+    }
+
+    .font-sarabun { font-family: 'Sarabun', sans-serif; }
+
+    /* มาตรฐานการออกแบบรายงานและการพิมพ์เอกสารราชการ A4 */
+    @page {
+      size: A4 portrait;
+      margin: 25mm 20mm 20mm 30mm;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        background: white !important;
+      }
+      .no-print { display: none !important; }
+      .gov-report-paper {
+        width: 100% !important;
+        min-height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+      }
+      .gov-table thead { display: table-header-group; }
+      .gov-table tr { page-break-inside: avoid; break-inside: avoid; }
+    }
+
+    @media screen {
+      .gov-report-wrapper {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        overflow-x: auto;
+        padding: 0.5rem 0;
+      }
+      .gov-report-paper {
+        width: 100% !important;
+        max-width: 860px !important;
+        min-height: auto !important;
+        padding: 2rem 2.25rem !important;
+        font-size: 1.125rem !important;
+        line-height: 1.45 !important;
+        border-radius: 0.75rem;
+        border: 1px solid #E2E8F0;
+      }
+      .gov-report-paper h1 { font-size: 1.45rem !important; }
+      .gov-report-paper h2 { font-size: 1.25rem !important; }
+      .gov-report-paper .gov-table,
+      .gov-report-paper .gov-table th,
+      .gov-report-paper .gov-table td { font-size: 1.0625rem !important; }
+    }
+
+    .gov-report-paper {
+      font-family: 'TH SarabunPSK', 'TH Sarabun New', 'Sarabun', sans-serif;
+      background: #FFFFFF;
+      color: #000000;
+      width: 210mm;
+      min-height: 297mm;
+      padding: 25mm 20mm 20mm 30mm;
+      margin: 0 auto;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      font-size: 16pt;
+      line-height: 1.3;
+      box-sizing: border-box;
+    }
+
+    .gov-report-paper h1 { font-size: 20pt; font-weight: 700; line-height: 1.25; color: #000000; }
+    .gov-report-paper h2 { font-size: 18pt; font-weight: 700; line-height: 1.25; color: #000000; }
+
+    .gov-table {
+      table-layout: fixed;
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 16pt;
+      line-height: 1.25;
+      color: #000000;
+    }
+
+    .gov-table th, .gov-table td {
+      border: 1px solid #000000;
+      padding: 4px 6px;
+      vertical-align: middle;
+      color: #000000;
+    }
+
+    .gov-table th { text-align: center; font-weight: 700; }
+
+    .col-seq { width: 40px; text-align: center; }
+    .col-id { width: 68px; text-align: center; }
+    .col-room { width: 62px; text-align: center; }
+    .col-name-fame { width: 20%; text-align: left; }
+    .col-comp-fame { width: auto; text-align: left; word-wrap: break-word; }
+    .col-note-fame { width: 15%; text-align: left; word-wrap: break-word; }
+    .col-name-acad { width: 23%; text-align: left; }
+    .col-date { width: 92px; text-align: center; }
+    .col-score { width: 76px; text-align: center; }
+    .col-note-acad { width: auto; text-align: left; word-wrap: break-word; }
+    .col-name-moral { width: 23%; text-align: left; }
+    .col-note-moral { width: auto; text-align: left; word-wrap: break-word; }
+
+    .certificate-frame {
+      font-family: 'Sarabun', sans-serif;
+      border: 10px double #B45309;
+      background: linear-gradient(135deg, #FFFBEB 0%, #FFFFFF 50%, #FEF3C7 100%);
+      padding: 36px;
+      position: relative;
+      text-align: center;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ========================================================================
+       การตั้งค่าการเชื่อมต่อสำหรับ GitHub Pages -> Google Apps Script Web App
+       (เมื่อนำขึ้น GitHub สามารถวางลิงก์ Web App URL ที่นี่ หรือตั้งค่าผ่านหน้าเว็บ)
+       ======================================================================== -->
+  <script>
+    const GITHUB_DEFAULT_GAS_URL = ""; // <-- วางลิงก์ Web App URL จาก Google Apps Script ที่นี่ (ถ้าโฮสต์บน GitHub)
+    const INITIAL_SHEET_ID = "<?= initialSheetId ?>";
+    const INITIAL_WEBAPP_URL = "<?= initialWebAppUrl ?>";
+  </script>
+
+  <!-- แถบแจ้งเตือนการเชื่อมต่อ API กรณีเปิดจาก GitHub Pages และยังไม่ได้ระบุ Web App URL -->
+  <div id="githubApiSetupBanner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-xs text-amber-900 no-print">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <span>
+        <i class="fa-solid fa-plug-circle-exclamation text-amber-600 mr-1.5"></i>
+        <b>โหมด GitHub Web Host:</b> กรุณาระบุ <b>Google Apps Script Web App URL</b> เพื่อเชื่อมต่อฐานข้อมูล Google Sheets
+      </span>
+      <div class="flex items-center gap-2">
+        <input type="text" id="quickGasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-64 sm:w-80 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-xs font-mono">
+        <button type="button" onclick="saveQuickGasUrl()" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold transition">
+          เชื่อมต่อทันที
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       แถบนำทางด้านบน (Header)
+       ======================================================================== -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-sky-100 sticky top-0 z-40 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-white border border-sky-100 p-1 shadow-sm flex items-center justify-center overflow-hidden">
+          <img
+            src="https://i.ibb.co/wFQLvSX6/logo.png"
+            alt="โลโก้ระบบบันทึกข้อมูลคนดีศรีคงคา"
+            class="w-full h-full object-contain rounded-xl"
+            onerror="if(this.src!=='https://ibb.co/wFQLvSX6'){this.src='https://ibb.co/wFQLvSX6';}else{this.style.display='none';this.nextElementSibling.classList.remove('hidden');}"
+          >
+          <div class="hidden w-full h-full bg-white rounded-xl flex flex-col items-center justify-center leading-none">
+            <span class="text-[10px] font-bold text-sky-600 tracking-tighter">KROO</span>
+            <span class="text-xs font-extrabold text-pink-600">Ja@Ae</span>
+          </div>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-800 leading-tight">
+            ระบบบันทึกข้อมูลคนดีศรีคงคา
+          </h1>
+          <p class="text-xs text-slate-500 flex flex-wrap items-center gap-2">
+            <span>โรงเรียนคงคาราม • ปีการศึกษา <span id="headerAcademicYear" class="font-semibold text-sky-600">2569</span></span>
+            <span id="connectionStatusChip" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px]">กำลังเชื่อมต่อ...</span>
+          </p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-2 text-sm">
+        <button onclick="switchMainTab('portal')" id="nav-portal" class="px-3 py-2 rounded-xl font-medium transition bg-sky-100 text-sky-800">
+          <i class="fa-solid fa-bullhorn mr-1.5"></i>สารสนเทศสาธารณะ
+        </button>
+        <button onclick="switchMainTab('workspace')" id="nav-workspace" class="px-3 py-2 rounded-xl font-medium transition text-slate-600 hover:bg-emerald-50">
+          <i class="fa-solid fa-pen-to-square mr-1.5"></i>ระบบบันทึกข้อมูล
+        </button>
+        <button onclick="switchMainTab('report')" id="nav-report" class="px-3 py-2 rounded-xl font-medium transition text-slate-600 hover:bg-pink-50">
+          <i class="fa-solid fa-print mr-1.5"></i>รายงาน A4 & เกียรติบัตร
+        </button>
+        <button onclick="switchMainTab('manual')" id="nav-manual" class="px-3 py-2 rounded-xl font-medium transition text-slate-600 hover:bg-slate-100">
+          <i class="fa-solid fa-book-open mr-1.5"></i>คู่มือใช้งาน
+        </button>
+      </nav>
+
+      <div id="userStatusBadge" class="flex items-center gap-2">
+        <span class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+          <i class="fa-solid fa-user-lock mr-1"></i>ผู้เยี่ยมชมทั่วไป
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       พื้นที่เนื้อหาหลัก (Main Content Container)
+       ======================================================================== -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- 1. แท็บสารสนเทศสาธารณะ -->
+    <section id="tab-portal" class="space-y-6">
+      <div class="rounded-3xl bg-gradient-to-r from-sky-100 via-emerald-50 to-pink-100 p-6 sm:p-8 border border-white shadow-sm">
+        <div class="max-w-3xl">
+          <span class="inline-block px-3 py-1 rounded-full bg-white/80 text-sky-700 text-xs font-semibold mb-3">
+            ประชาสัมพันธ์และสารสนเทศสถานศึกษา
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-2">
+            ยินดีต้อนรับสู่ระบบบันทึกข้อมูลคนดีศรีคงคา
+          </h2>
+          <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+            ระบบกลางสำหรับสารสนเทศกลุ่มสาระการเรียนรู้และครูที่ปรึกษาระดับชั้นมัธยมศึกษาปีที่ 1 - 6 
+            ในการบันทึกข้อมูลนักเรียนด้านสร้างชื่อเสียง ด้านผลการเรียนดี และด้านคุณธรรมจริยธรรม (คนดีศรีคงคา)
+          </p>
+          <div class="mt-5 flex flex-wrap gap-3">
+            <button onclick="switchMainTab('workspace')" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-medium text-sm shadow-sm transition">
+              <i class="fa-solid fa-right-to-bracket mr-2"></i>เข้าสู่ระบบเพื่อบันทึกข้อมูล
+            </button>
+            <button onclick="switchMainTab('report')" class="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-medium text-sm shadow-sm border border-slate-200 transition">
+              <i class="fa-solid fa-file-lines mr-2"></i>ตรวจสอบรายชื่อและรายงาน A4
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="md:col-span-2 space-y-5">
+          <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm">
+            <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center"><i class="fa-solid fa-newspaper"></i></span>
+              ประกาศและกำหนดการล่าสุด
+            </h3>
+            <div id="publicAnnouncementsList" class="space-y-3">
+              <p class="text-sm text-slate-400">กำลังโหลดข้อมูลประกาศ...</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-4">
+            <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-clipboard-list"></i></span>
+              หลักเกณฑ์และเงื่อนไขการเสนอชื่อแต่ละประเภท
+            </h3>
+            <div class="space-y-3">
+              <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-100 space-y-1.5">
+                <h4 class="font-bold text-sky-900 text-sm flex items-center gap-1.5">
+                  <i class="fa-solid fa-trophy text-sky-600"></i>1. ด้านสร้างชื่อเสียง (สารสนเทศกลุ่มสาระการเรียนรู้)
+                </h4>
+                <div id="publicCondFame" class="text-xs text-slate-700 whitespace-pre-line leading-relaxed">กำลังโหลดเงื่อนไข...</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-100 space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-1">
+                  <h4 class="font-bold text-emerald-900 text-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-award text-emerald-600"></i>2. คนดีศรีคงคา : ด้านผลการเรียนดี และด้านคุณธรรมจริยธรรม (ครูที่ปรึกษา)
+                  </h4>
+                  <span class="px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-800 text-xs font-semibold">
+                    โควตาคุณธรรมฯ <span id="publicMoralQuotaBadge">2</span> คน/ห้อง
+                  </span>
+                </div>
+                <div id="publicCondAdvisor" class="text-xs text-slate-700 whitespace-pre-line leading-relaxed">กำลังโหลดเงื่อนไข...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-4 h-fit">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-chart-simple"></i></span>
+              สถิติภาพรวม
+            </h3>
+            <select id="publicYearFilter" onchange="updatePublicYearStats()" class="rounded-xl border border-sky-200 bg-sky-50 text-sky-900 px-2.5 py-1 text-xs font-semibold">
+              <option value="2569">ปีการศึกษา 2569</option>
+            </select>
+          </div>
+
+          <div class="space-y-3">
+            <div class="p-4 rounded-2xl bg-sky-50 border border-sky-100 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-sky-800">ด้านสร้างชื่อเสียง</p>
+                <p class="text-[11px] text-slate-500">กลุ่มสาระการเรียนรู้</p>
+              </div>
+              <span id="statPublicFame" class="text-2xl font-bold text-sky-700">0</span>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-emerald-800">ด้านผลการเรียนดี</p>
+                <p class="text-[11px] text-slate-500">คนดีศรีคงคา</p>
+              </div>
+              <span id="statPublicAcad" class="text-2xl font-bold text-emerald-700">0</span>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-pink-50 border border-pink-100 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-pink-800">ด้านคุณธรรมจริยธรรม</p>
+                <p class="text-[11px] text-slate-500">คนดีศรีคงคา</p>
+              </div>
+              <span id="statPublicMoral" class="text-2xl font-bold text-pink-700">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. แท็บระบบบันทึกข้อมูล (Login & Role-Based Workspace) -->
+    <section id="tab-workspace" class="hidden space-y-6">
+      <div id="loginBox" class="max-w-xl mx-auto bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-md">
+        <div class="text-center mb-6">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-2xl mb-3">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <h2 class="text-xl font-bold text-slate-800">เข้าสู่ระบบบันทึกข้อมูลและจัดการสิทธิ์</h2>
+          <p class="text-xs text-slate-500 mt-1">กรุณาเลือกประเภทผู้ใช้งานและระบุรหัสผ่านเพื่อเข้าถึงพื้นที่ทำงาน</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 p-1.5 bg-slate-100 rounded-2xl mb-5">
+          <button type="button" onclick="selectLoginRole('dept')" id="roleBtn-dept" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-sky-700 shadow-sm transition">
+            <i class="fa-solid fa-award block sm:inline mr-1"></i>สารสนเทศกลุ่มสาระ
+          </button>
+          <button type="button" onclick="selectLoginRole('advisor')" id="roleBtn-advisor" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 transition">
+            <i class="fa-solid fa-chalkboard-user block sm:inline mr-1"></i>ครูที่ปรึกษา
+          </button>
+          <button type="button" onclick="selectLoginRole('admin')" id="roleBtn-admin" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 transition">
+            <i class="fa-solid fa-user-gear block sm:inline mr-1"></i>สารสนเทศ (Admin)
+          </button>
+        </div>
+
+        <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+          <div id="loginField-dept">
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">เลือกกลุ่มสาระการเรียนรู้</label>
+            <select id="loginDeptSelect" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-sky-300 outline-none"></select>
+          </div>
+
+          <div id="loginField-advisor" class="hidden space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">1. เลือกระดับชั้น</label>
+                <select id="loginGradeSelect" onchange="updateLoginRoomOptions()" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-300 outline-none">
+                  <option value="1">มัธยมศึกษาปีที่ 1</option>
+                  <option value="2">มัธยมศึกษาปีที่ 2</option>
+                  <option value="3">มัธยมศึกษาปีที่ 3</option>
+                  <option value="4">มัธยมศึกษาปีที่ 4</option>
+                  <option value="5">มัธยมศึกษาปีที่ 5</option>
+                  <option value="6">มัธยมศึกษาปีที่ 6</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">2. เลือกห้องเรียน</label>
+                <select id="loginRoomSelect" onchange="updateAdvisorConfirmationBox()" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-300 outline-none"></select>
+              </div>
+            </div>
+            <div id="advisorConfirmBox" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center gap-2.5">
+              <i class="fa-solid fa-user-check text-emerald-600 text-base"></i>
+              <div>
+                <p class="font-semibold" id="advisorConfirmRoomTitle">ชั้นมัธยมศึกษาปีที่ 1/1</p>
+                <p class="text-emerald-700" id="advisorConfirmNames">ครูที่ปรึกษา: -</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="loginField-admin" class="hidden p-3 rounded-xl bg-pink-50 border border-pink-100 text-xs text-pink-800">
+            <i class="fa-solid fa-circle-info mr-1"></i>เข้าสู่ระบบผู้ดูแลระบบ (งานสารสนเทศ) เพื่อจัดการโควตา ป๊อปอัปเงื่อนไข ฐานข้อมูล และสำรองข้อมูล
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">รหัสผ่านเข้าใช้งาน</label>
+            <input type="password" id="loginPassword" required placeholder="กรอกรหัสผ่าน..." class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-sky-300 outline-none">
+          </div>
+
+          <button type="submit" id="btnLoginSubmit" class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm shadow-sm transition">
+            <i class="fa-solid fa-right-to-bracket mr-2"></i>ยืนยันเข้าสู่ระบบ
+          </button>
+        </form>
+      </div>
+
+      <!-- พื้นที่ทำงาน A: สารสนเทศกลุ่มสาระการเรียนรู้ -->
+      <div id="workspace-dept" class="hidden space-y-5">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sky-100 shadow-sm flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-semibold">ส่วนที่ 1 : ด้านสร้างชื่อเสียง (รางวัลชนะเลิศ)</span>
+            <h2 class="text-xl font-bold text-slate-800 mt-1" id="deptWorkspaceTitle">กลุ่มสาระการเรียนรู้...</h2>
+            <p class="text-xs text-slate-500">กรอกรหัสประจำตัวนักเรียน ระบบจะดึงคำนำหน้า ชื่อ-นามสกุล เลขที่ และระดับชั้นขึ้นมาให้อัตโนมัติ</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="toggleFameImportBox()" class="px-4 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-semibold text-xs sm:text-sm transition">
+              <i class="fa-solid fa-file-import mr-1.5"></i>Import ข้อมูล (CSV / Excel)
+            </button>
+            <button onclick="openConditionModal()" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold text-xs sm:text-sm transition">
+              <i class="fa-solid fa-circle-exclamation mr-1.5"></i>ดูเงื่อนไขการกรอก
+            </button>
+            <button onclick="logoutUser()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
+              <i class="fa-solid fa-right-from-bracket mr-1"></i>ออกจากระบบ
+            </button>
+          </div>
+        </div>
+
+        <div id="fameImportBox" class="hidden bg-sky-50/70 rounded-3xl p-5 sm:p-6 border border-sky-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-sky-900">
+                <i class="fa-solid fa-file-excel text-emerald-600 mr-1.5"></i>นำเข้าข้อมูลด้านสร้างชื่อเสียงจากไฟล์ CSV หรือคัดลอกจาก Excel
+              </h3>
+              <p class="text-xs text-slate-600">กรอกเพียง <b>3 คอลัมน์</b> (รหัสนักเรียน, รายการแข่งขัน, หมายเหตุ) ระบบจะดึงชื่อ-สกุล เลขที่ และชั้น/ห้อง อัตโนมัติ</p>
+            </div>
+            <button type="button" onclick="downloadFameCsvTemplate()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold transition">
+              <i class="fa-solid fa-download mr-1"></i>ดาวน์โหลดไฟล์ตัวอย่าง CSV
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-start">
+            <div class="p-3.5 rounded-2xl bg-white border border-dashed border-sky-300 space-y-2">
+              <label class="block text-xs font-semibold text-slate-700">1. อัปโหลดไฟล์ CSV (UTF-8)</label>
+              <input type="file" id="fameCsvFileInput" accept=".csv,.txt" onchange="handleFameCsvUpload(event)" class="block w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-sky-100 file:text-sky-800 hover:file:bg-sky-200">
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">2. วางข้อมูล (รหัสนักเรียน, รายการแข่งขัน, หมายเหตุ)</label>
+              <textarea id="famePasteArea" rows="3" placeholder="10001,การแข่งขันหุ่นยนต์ระดับชาติ,ตัวแทนภาคกลาง" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono focus:ring-2 focus:ring-sky-300 outline-none"></textarea>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap justify-end gap-2">
+            <button type="button" onclick="toggleFameImportBox()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-600 text-xs font-semibold border border-slate-200 transition">ปิด</button>
+            <button type="button" onclick="applyImportedFameToTable()" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+              <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>ดึงข้อมูลลงตารางและจับคู่ชื่อนักเรียนอัตโนมัติ
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-sky-50 text-sky-900 border-b border-sky-100">
+                  <th class="p-3 rounded-tl-xl w-12 text-center">#</th>
+                  <th class="p-3 w-36">รหัสนักเรียน *</th>
+                  <th class="p-3 w-56">คำนำหน้า ชื่อ - นามสกุล</th>
+                  <th class="p-3 w-20 text-center">เลขที่</th>
+                  <th class="p-3 w-24 text-center">ชั้น/ห้อง</th>
+                  <th class="p-3 min-w-[240px]">รายการแข่งขัน *</th>
+                  <th class="p-3 w-48">หมายเหตุ</th>
+                  <th class="p-3 rounded-tr-xl w-14 text-center">ลบ</th>
+                </tr>
+              </thead>
+              <tbody id="fameInputRows" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+            <button type="button" onclick="addFameRow()" class="px-4 py-2.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-semibold text-sm transition">
+              <i class="fa-solid fa-plus mr-1.5"></i>เพิ่มแถวรายการ
+            </button>
+            <button type="button" onclick="submitFameForm()" id="btnSubmitFame" class="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm shadow-sm transition">
+              <i class="fa-solid fa-floppy-disk mr-1.5"></i>บันทึกข้อมูลสร้างชื่อเสียงทั้งหมด
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- พื้นที่ทำงาน B: ครูที่ปรึกษา -->
+      <div id="workspace-advisor" class="hidden space-y-5">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-emerald-100 shadow-sm flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">คนดีศรีคงคา (ครูที่ปรึกษา)</span>
+            <h2 class="text-xl font-bold text-slate-800 mt-1" id="advisorWorkspaceTitle">ห้องเรียน...</h2>
+            <p class="text-xs text-slate-500" id="advisorNamesSubtitle">ครูที่ปรึกษา...</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openConditionModal()" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold text-xs sm:text-sm transition">
+              <i class="fa-solid fa-circle-exclamation mr-1.5"></i>ดูเงื่อนไขการกรอก
+            </button>
+            <button onclick="logoutUser()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
+              <i class="fa-solid fa-right-from-bracket mr-1"></i>ออกจากระบบ
+            </button>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <button onclick="switchAdvisorSubTab('academic')" id="subTab-academic" class="px-5 py-2.5 rounded-2xl font-semibold text-sm bg-emerald-600 text-white shadow-sm transition">
+            <i class="fa-solid fa-graduation-cap mr-1.5"></i>1. ด้านผลการเรียนดี
+          </button>
+          <button onclick="switchAdvisorSubTab('moral')" id="subTab-moral" class="px-5 py-2.5 rounded-2xl font-semibold text-sm bg-white text-slate-600 border border-slate-200 transition">
+            <i class="fa-solid fa-heart mr-1.5"></i>2. ด้านคุณธรรมจริยธรรม (โควตาห้องละ <span id="badgeMoralQuota">2</span> คน)
+          </button>
+        </div>
+
+        <div id="advisorForm-academic" class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-sm">
+          <div class="mb-3">
+            <h3 class="font-bold text-slate-800">บันทึกข้อมูลด้านผลการเรียนดี (บังคับกรอกรหัสนักเรียนและเกรดเฉลี่ย)</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-emerald-50 text-emerald-900 border-b border-emerald-100">
+                  <th class="p-3 rounded-tl-xl w-12 text-center">#</th>
+                  <th class="p-3 w-40">รหัสนักเรียน *</th>
+                  <th class="p-3 w-64">คำนำหน้า ชื่อ - นามสกุล</th>
+                  <th class="p-3 w-24 text-center">ชั้น/ห้อง</th>
+                  <th class="p-3 w-36">เกรดเฉลี่ย (GPA) *</th>
+                  <th class="p-3">หมายเหตุ (ไม่บังคับ)</th>
+                  <th class="p-3 rounded-tr-xl w-14 text-center">ลบ</th>
+                </tr>
+              </thead>
+              <tbody id="academicInputRows" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+          <div class="mt-4 flex flex-wrap justify-between gap-3 pt-4 border-t border-slate-100">
+            <button type="button" onclick="addAcademicRow()" class="px-4 py-2.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-semibold text-sm transition">
+              <i class="fa-solid fa-plus mr-1.5"></i>เพิ่มรายชื่อนักเรียนเรียนดี
+            </button>
+            <button type="button" onclick="submitAcademicForm()" id="btnSubmitAcademic" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
+              <i class="fa-solid fa-floppy-disk mr-1.5"></i>บันทึกข้อมูลผลการเรียนดี
+            </button>
+          </div>
+        </div>
+
+        <div id="advisorForm-moral" class="hidden bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-sm">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-800">บันทึกข้อมูลด้านคุณธรรมจริยธรรม</h3>
+            <span class="px-3 py-1 rounded-full bg-pink-100 text-pink-800 text-xs font-semibold">
+              กำหนดโควตาสูงสุดห้องละ <span id="labelMoralQuota">2</span> คน
+            </span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-pink-50 text-pink-900 border-b border-pink-100">
+                  <th class="p-3 rounded-tl-xl w-12 text-center">คนที่</th>
+                  <th class="p-3 w-40">รหัสนักเรียน *</th>
+                  <th class="p-3 w-64">คำนำหน้า ชื่อ - นามสกุล</th>
+                  <th class="p-3 w-24 text-center">ชั้น/ห้อง</th>
+                  <th class="p-3">หมายเหตุ / พฤติกรรมเด่น (ไม่บังคับ)</th>
+                  <th class="p-3 rounded-tr-xl w-14 text-center">ล้าง</th>
+                </tr>
+              </thead>
+              <tbody id="moralInputRows" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+          <div class="mt-4 flex justify-end pt-4 border-t border-slate-100">
+            <button type="button" onclick="submitMoralForm()" id="btnSubmitMoral" class="px-6 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-semibold text-sm shadow-sm transition">
+              <i class="fa-solid fa-floppy-disk mr-1.5"></i>บันทึกข้อมูลคุณธรรมจริยธรรม
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- พื้นที่ทำงาน C: ผู้ดูแลระบบ (Admin) -->
+      <div id="workspace-admin" class="hidden space-y-5">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-pink-100 shadow-sm flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-pink-100 text-pink-800 text-xs font-semibold">Admin & งานสารสนเทศ</span>
+            <h2 class="text-xl font-bold text-slate-800 mt-1">แผงควบคุมระบบ แดชบอร์ดสถิติ และฐานข้อมูล</h2>
+            <p class="text-xs text-slate-500">เวอร์ชันโครงสร้างฐานข้อมูล: <span id="adminSchemaVersion" class="font-bold text-sky-600">v1.2</span></p>
+          </div>
+          <button onclick="logoutUser()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-sm transition">
+            <i class="fa-solid fa-right-from-bracket mr-1"></i>ออกจากระบบ
+          </button>
+        </div>
+
+        <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-slate-100 shadow-sm">
+          <button type="button" onclick="switchAdminSubTab('overview')" id="adminSubTab-overview" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-sky-600 text-white shadow-sm transition">
+            <i class="fa-solid fa-chart-pie mr-1.5"></i>1. แดชบอร์ด & ติดตามการส่งข้อมูล
+          </button>
+          <button type="button" onclick="switchAdminSubTab('people')" id="adminSubTab-people" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+            <i class="fa-solid fa-users-gear mr-1.5"></i>2. จัดการข้อมูลนักเรียน (2,500+) & ครูที่ปรึกษา
+          </button>
+          <button type="button" onclick="switchAdminSubTab('system')" id="adminSubTab-system" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+            <i class="fa-solid fa-sliders mr-1.5"></i>3. ตั้งค่าเงื่อนไข & สำรองฐานข้อมูล
+          </button>
+        </div>
+
+        <!-- แท็บย่อยที่ 1: แดชบอร์ด -->
+        <div id="adminPanel-overview" class="space-y-6">
+          <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h3 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-chart-column text-sky-600 mr-2"></i>แดชบอร์ดสรุปสถิติผู้ได้รับคัดเลือก</h3>
+              <select id="dashboardYearFilter" onchange="onDashboardYearChange()" class="rounded-xl border border-sky-200 bg-sky-50 text-sky-900 px-3 py-1.5 text-xs font-semibold">
+                <option value="2569">ปีการศึกษา 2569</option>
+              </select>
+            </div>
+            <div class="h-64 w-full">
+              <canvas id="adminStatsChart"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 border border-emerald-100 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-file-excel text-emerald-600 mr-2"></i>ส่งออกข้อมูลเป็นไฟล์ Excel และพิมพ์รายงาน</h3>
+                <p class="text-xs text-slate-500">เลือกประเภทข้อมูลที่ต้องการดาวน์โหลดเป็นไฟล์ Excel</p>
+              </div>
+              <button type="button" onclick="switchMainTab('report')" class="px-4 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-semibold text-xs sm:text-sm transition">
+                <i class="fa-solid fa-print mr-1.5"></i>เปิดหน้าพิมพ์รายงาน A4 & เกียรติบัตร
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <button type="button" onclick="exportAdminExcel('fame')" class="p-3.5 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-left transition">
+                <span class="text-xs font-bold text-sky-800 block">1. ด้านสร้างชื่อเสียง (Excel)</span>
+              </button>
+              <button type="button" onclick="exportAdminExcel('academic')" class="p-3.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-left transition">
+                <span class="text-xs font-bold text-emerald-800 block">2. ด้านผลการเรียนดี (Excel)</span>
+              </button>
+              <button type="button" onclick="exportAdminExcel('moral')" class="p-3.5 rounded-2xl bg-pink-50 hover:bg-pink-100 border border-pink-200 text-left transition">
+                <span class="text-xs font-bold text-pink-800 block">3. ด้านคุณธรรมจริยธรรม (Excel)</span>
+              </button>
+              <button type="button" onclick="exportAdminExcel('all')" class="p-3.5 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-left transition">
+                <span class="text-xs font-bold text-amber-900 block">4. รวมทุกประเภททั้งหมด (Excel)</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-clipboard-user text-emerald-600 mr-2"></i>ติดตามสถานะการกรอกข้อมูลของครูที่ปรึกษารายห้อง</h3>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="advisorProgressSummary" class="px-3 py-1.5 rounded-xl bg-sky-50 text-sky-800 text-xs font-semibold">ส่งครบแล้ว 0 / 0 ห้อง</span>
+                <select id="advisorStatusFilter" onchange="renderAdvisorSubmissionStatus()" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-medium">
+                  <option value="all">แสดงทุกห้องเรียน</option>
+                  <option value="pending">ยังไม่กรอกข้อมูลเลย</option>
+                  <option value="partial">กรอกยังไม่ครบทั้ง 2 ด้าน</option>
+                  <option value="complete">กรอกครบทั้ง 2 ด้านแล้ว</option>
+                </select>
+              </div>
+            </div>
+            <div class="overflow-x-auto max-h-96 overflow-y-auto border border-slate-100 rounded-2xl">
+              <table class="w-full text-sm text-left border-collapse">
+                <thead class="sticky top-0 z-10">
+                  <tr class="bg-slate-100 text-slate-700 text-xs">
+                    <th class="p-3 text-center w-24">ชั้น/ห้อง</th>
+                    <th class="p-3">ครูที่ปรึกษาประจำชั้น</th>
+                    <th class="p-3 text-center w-36">ด้านผลการเรียนดี</th>
+                    <th class="p-3 text-center w-40">ด้านคุณธรรมจริยธรรม</th>
+                    <th class="p-3 text-center w-36">สถานะภาพรวม</th>
+                  </tr>
+                </thead>
+                <tbody id="advisorStatusTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- แท็บย่อยที่ 2: จัดการข้อมูลนักเรียน & ครูที่ปรึกษา -->
+        <div id="adminPanel-people" class="hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-file-import text-sky-600 mr-2"></i>Import ข้อมูลนักเรียน (ชีต Students)</h3>
+                  <p class="text-xs text-slate-500">รองรับไฟล์ CSV หรือวางจาก Excel ครั้งละ 2,500+ รายชื่อ</p>
+                </div>
+                <button type="button" onclick="downloadStudentCsvTemplate()" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-semibold transition">
+                  <i class="fa-solid fa-download mr-1"></i>ไฟล์ตัวอย่าง CSV
+                </button>
+              </div>
+
+              <input type="file" id="studentCsvFileInput" accept=".csv,.txt" onchange="handleStudentCsvUpload(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-sky-100 file:text-sky-800">
+              <textarea id="studentPasteArea" rows="5" oninput="previewParsedStudents()" placeholder="ชั้น/ห้อง&#9;เลขที่&#9;รหัสนักเรียน&#9;คำนำหน้า&#9;ชื่อ&#9;นามสกุล&#10;ม.1/1&#9;1&#9;24148&#9;ด.ช.&#9;ณภัทร&#9;สังข์พุก" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono focus:ring-2 focus:ring-sky-300 outline-none"></textarea>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span id="studentImportCountBadge" class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 font-medium">พร้อมนำเข้า 0 รายการ</span>
+                <label class="inline-flex items-center gap-1.5 text-slate-700 cursor-pointer">
+                  <input type="checkbox" id="chkReplaceStudents" class="rounded text-sky-600">
+                  <span>ล้างข้อมูลนักเรียนเดิมทั้งหมดก่อนบันทึก</span>
+                </label>
+              </div>
+
+              <button type="button" onclick="submitImportStudents()" id="btnImportStudents" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm shadow-sm transition">
+                <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>บันทึกข้อมูลนักเรียนลงฐานข้อมูล
+              </button>
+
+              <div class="pt-3 border-t border-slate-100 space-y-2">
+                <span class="text-xs font-bold text-slate-700 block">ตรวจสอบข้อมูลนักเรียนในระบบ (ทั้งหมด <span id="totalStudentsCount">0</span> คน)</span>
+                <input type="text" id="searchStudentDbInput" oninput="searchStudentDirectoryPreview()" placeholder="พิมพ์รหัสนักเรียน ชื่อ หรือห้องเรียน..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
+                <div id="studentSearchPreviewBox" class="max-h-40 overflow-y-auto text-xs space-y-1"></div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-user-tie text-emerald-600 mr-2"></i>ข้อมูลครูที่ปรึกษา (ชีต Advisors)</h3>
+                  <p class="text-xs text-slate-500">นำเข้าจากไฟล์ Excel/CSV หรือแก้ไขรายห้อง</p>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="toggleAdvisorImportBox()" class="px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs font-semibold transition">
+                    <i class="fa-solid fa-file-import mr-1"></i>Import Excel / CSV
+                  </button>
+                  <button type="button" onclick="addAdvisorManageRow()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition">
+                    <i class="fa-solid fa-plus mr-1"></i>เพิ่มห้องเรียน
+                  </button>
+                </div>
+              </div>
+
+              <div id="advisorImportBox" class="hidden p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-emerald-900">นำเข้าข้อมูลครูที่ปรึกษา (ชั้น/ห้อง, ครูคนที่ 1, ครูคนที่ 2)</span>
+                  <button type="button" onclick="downloadAdvisorCsvTemplate()" class="px-2.5 py-1 rounded-lg bg-white text-emerald-800 border border-emerald-200 text-xs font-semibold">ไฟล์ตัวอย่าง CSV</button>
+                </div>
+                <input type="file" id="advisorCsvFileInput" accept=".csv,.txt" onchange="handleAdvisorCsvUpload(event)" class="block w-full text-xs text-slate-600">
+                <textarea id="advisorPasteArea" rows="3" placeholder="ม.1/1&#9;ครูสมชาย ใจดี&#9;ครูสมหญิง รักไทย" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono"></textarea>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label class="inline-flex items-center gap-1.5 text-xs text-slate-700">
+                    <input type="checkbox" id="chkReplaceAdvisors" class="rounded text-emerald-600">
+                    <span>แทนที่รายการห้องเรียนเดิมทั้งหมด</span>
+                  </label>
+                  <button type="button" onclick="applyImportedAdvisors()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">นำเข้าลงตาราง</button>
+                </div>
+              </div>
+
+              <input type="text" id="filterAdvisorManageInput" oninput="filterAdvisorManageRows()" placeholder="ค้นหาชั้น/ห้อง หรือชื่อครูที่ปรึกษา..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
+
+              <div class="overflow-x-auto max-h-80 overflow-y-auto border border-slate-100 rounded-2xl">
+                <table class="w-full text-xs text-left border-collapse">
+                  <thead class="sticky top-0 z-10 bg-emerald-50 text-emerald-900">
+                    <tr>
+                      <th class="p-2.5 w-24 text-center">ชั้น/ห้อง</th>
+                      <th class="p-2.5">ครูที่ปรึกษาคนที่ 1</th>
+                      <th class="p-2.5">ครูที่ปรึกษาคนที่ 2</th>
+                      <th class="p-2.5 w-12 text-center">ลบ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="advisorManageRows" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+
+              <button type="button" onclick="submitSaveAdvisors()" id="btnSaveAdvisors" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
+                <i class="fa-solid fa-floppy-disk mr-1.5"></i>บันทึกข้อมูลครูที่ปรึกษาลงฐานข้อมูล
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- แท็บย่อยที่ 3: ตั้งค่าเงื่อนไข การเชื่อมต่อ GitHub/GAS & สำรองฐานข้อมูล -->
+        <div id="adminPanel-system" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-4">
+            <h3 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-sliders text-pink-600 mr-2"></i>ตั้งค่าปีการศึกษา เงื่อนไข และโควตา</h3>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">ปีการศึกษาปัจจุบัน</label>
+                <select id="cfgAcademicYear" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold bg-sky-50/50"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">โควตาคุณธรรมฯ (คน/ห้อง)</label>
+                <input type="number" min="1" max="10" id="cfgMoralQuota" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs font-bold text-slate-700">จัดการรายการปีการศึกษาในระบบ</label>
+                <div class="flex items-center gap-1.5">
+                  <input type="text" id="newAcademicYearInput" placeholder="เช่น 2570" maxlength="4" class="w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-center font-semibold">
+                  <button type="button" onclick="addAcademicYearItem()" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-xs font-semibold">+ เพิ่มปี</button>
+                </div>
+              </div>
+              <div id="academicYearsManageList" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ข้อความเงื่อนไข: สารสนเทศกลุ่มสาระ (สร้างชื่อเสียง)</label>
+              <textarea id="cfgPopupFame" rows="3" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ข้อความเงื่อนไข: ครูที่ปรึกษา (คนดีศรีคงคา)</label>
+              <textarea id="cfgPopupAdvisor" rows="3" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">เปลี่ยนรหัสผ่าน Admin</label>
+              <input type="text" id="cfgAdminPass" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+            </div>
+
+            <button onclick="saveAllAdminConfig()" class="w-full py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-semibold text-sm shadow-sm transition">
+              <i class="fa-solid fa-check mr-1.5"></i>บันทึกการตั้งค่าเงื่อนไขและโควตา
+            </button>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-4">
+            <h3 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-database text-emerald-600 mr-2"></i>เชื่อมต่อฐานข้อมูล การจัดการไฟล์ และสำรองข้อมูล</h3>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Google Sheet ID ฐานข้อมูลหลัก</label>
+              <input type="text" id="cfgSheetId" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script Web App URL (สำหรับเชื่อมต่อจาก GitHub Pages)</label>
+              <input type="text" id="cfgWebAppUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono">
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-folder-tree text-amber-500 mr-1"></i>ระบบจัดเก็บไฟล์และสร้างโฟลเดอร์อัตโนมัติ (Google Drive)</span>
+                <a id="driveRootLinkBadge" href="#" target="_blank" class="hidden text-xs font-semibold text-sky-600 hover:underline">เปิดโฟลเดอร์ใน Drive</a>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อโฟลเดอร์หลัก (Root Folder Path)</label>
+                <input type="text" id="cfgDriveRootPath" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Google Drive Folder ID ปลายทาง</label>
+                <input type="text" id="cfgDriveFolderId" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono">
+              </div>
+              <button type="button" onclick="triggerInitDriveFolders()" id="btnInitDriveFolders" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs shadow-xs transition">
+                <i class="fa-solid fa-folder-plus mr-1.5"></i>ตรวจสอบและสร้างโฟลเดอร์ย่อย (แยกปีการศึกษา / หมวดหมู่) อัตโนมัติ
+              </button>
+            </div>
+
+            <div class="pt-2 space-y-2.5">
+              <button onclick="triggerSchemaMigration()" id="btnSchemaMigrate" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm shadow-sm transition">
+                🔄 อัปเกรดโครงสร้างฐานข้อมูล (Schema Migration)
+              </button>
+              <button onclick="triggerManualBackup()" id="btnBackupNow" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
+                <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>สำรองข้อมูลสแนปช็อตลง Google Drive ทันที
+              </button>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-700">ประวัติการสำรองข้อมูล (Restore)</span>
+                <button onclick="loadBackupFiles()" class="text-xs text-sky-600 hover:underline">รีเฟรช</button>
+              </div>
+              <div id="backupFilesList" class="max-h-32 overflow-y-auto space-y-1.5 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- จัดการรหัสผ่านผู้ใช้งาน -->
+          <div class="lg:col-span-2 bg-white rounded-3xl p-6 border border-sky-100 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-key text-amber-500 mr-2"></i>จัดการรหัสผ่านผู้กรอกข้อมูล (สารสนเทศกลุ่มสาระ & ครูที่ปรึกษา)</h3>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="togglePasswordImportBox()" class="px-3.5 py-2 rounded-xl bg-sky-100 text-sky-800 text-xs font-semibold">Import รหัสผ่าน (CSV/Excel)</button>
+                <button type="button" onclick="exportPasswordsForDistribution()" class="px-3.5 py-2 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-semibold">ส่งออกตารางรหัสผ่านแจกครู (CSV)</button>
+              </div>
+            </div>
+
+            <div id="passwordImportBox" class="hidden p-4 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-3">
+              <div class="flex justify-between items-center">
+                <span class="text-xs font-bold text-sky-900">นำเข้ารหัสผ่าน (ประเภท [dept/advisor], กลุ่มสาระหรือชั้น/ห้อง, ชื่อผู้รับผิดชอบ, รหัสผ่าน)</span>
+                <button type="button" onclick="downloadPasswordCsvTemplate()" class="px-3 py-1 rounded-xl bg-white text-sky-700 border border-sky-200 text-xs font-semibold">ไฟล์ตัวอย่าง CSV</button>
+              </div>
+              <input type="file" id="passwordCsvFileInput" accept=".csv,.txt" onchange="handlePasswordCsvUpload(event)" class="block w-full text-xs text-slate-600">
+              <textarea id="passwordPasteArea" rows="3" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono"></textarea>
+              <div class="flex justify-end gap-2">
+                <button type="button" onclick="applyImportedPasswords()" class="px-4 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-semibold">นำเข้าและบันทึกรหัสผ่าน</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <select id="filterPasswordRole" onchange="renderPasswordManageTable()" class="rounded-xl border border-slate-200 px-3 py-2 text-xs">
+                <option value="all">แสดงทุกประเภท</option>
+                <option value="dept">เฉพาะสารสนเทศกลุ่มสาระ</option>
+                <option value="advisor">เฉพาะครูที่ปรึกษา</option>
+              </select>
+              <input type="text" id="filterPasswordSearch" oninput="renderPasswordManageTable()" placeholder="ค้นหากลุ่มสาระ ชั้น/ห้อง หรือชื่อครู..." class="flex-grow rounded-xl border border-slate-200 px-3 py-2 text-xs">
+            </div>
+
+            <div class="overflow-x-auto max-h-80 overflow-y-auto border border-slate-100 rounded-2xl">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead class="sticky top-0 z-10 bg-slate-100 text-slate-700">
+                  <tr>
+                    <th class="p-2.5 w-32 text-center">ประเภท</th>
+                    <th class="p-2.5 w-56">กลุ่มสาระ / ชั้นห้อง</th>
+                    <th class="p-2.5">ชื่อผู้รับผิดชอบ</th>
+                    <th class="p-2.5 w-44">รหัสผ่านเข้าใช้งาน *</th>
+                  </tr>
+                </thead>
+                <tbody id="passwordManageTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="button" onclick="savePasswordTableChanges()" id="btnSavePasswordsTable" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
+                <i class="fa-solid fa-floppy-disk mr-1.5"></i>บันทึกการแก้ไขรหัสผ่านทั้งหมด
+              </button>
+            </div>
+          </div>
+
+          <!-- จัดการประกาศหน้าแรก -->
+          <div class="lg:col-span-2 bg-white rounded-3xl p-6 border border-emerald-100 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-bullhorn text-sky-600 mr-2"></i>จัดการประกาศและกำหนดการหน้าแรก</h3>
+              </div>
+              <button type="button" onclick="addAnnouncementManageRow()" class="px-3.5 py-2 rounded-xl bg-sky-100 text-sky-800 text-xs font-semibold">+ เพิ่มประกาศใหม่</button>
+            </div>
+            <div id="announcementManageList" class="space-y-3"></div>
+            <div class="flex justify-end pt-2">
+              <button type="button" onclick="saveAnnouncementsFromAdmin()" id="btnSaveAnnouncements" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
+                <i class="fa-solid fa-floppy-disk mr-1.5"></i>บันทึกประกาศหน้าแรกทั้งหมด
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. แท็บรายงานราชการ A4 และเกียรติบัตร -->
+    <section id="tab-report" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-sm space-y-4 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-bold text-slate-800">ระบบออกรายงานมาตรฐานราชการ A4</h2>
+            <p class="text-xs text-slate-500">เลือกปีการศึกษา ประเภทข้อมูล และตัวกรองเพื่อออกรายงานบัญชีรายชื่อ</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="togglePrintMode('table')" id="btnModeTable" class="hidden px-4 py-2 rounded-xl bg-sky-600 text-white text-sm font-semibold transition">
+              <i class="fa-solid fa-table mr-1.5"></i>แบบบัญชีรายชื่อ A4
+            </button>
+            <button onclick="togglePrintMode('cert')" id="btnModeCert" class="hidden px-4 py-2 rounded-xl bg-amber-100 text-amber-900 text-sm font-semibold transition">
+              <i class="fa-solid fa-certificate mr-1.5"></i>แบบเกียรติบัตรรายบุคคล
+            </button>
+            <button onclick="exportCurrentReportExcel()" id="btnExportReportExcel" class="hidden px-4 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 text-sm font-semibold transition">
+              <i class="fa-solid fa-file-excel text-emerald-600 mr-1.5"></i>ส่งออก Excel
+            </button>
+            <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+              <i class="fa-solid fa-print mr-1.5"></i>สั่งพิมพ์เอกสาร (Print)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">1. ปีการศึกษา</label>
+            <select id="reportYearSelect" onchange="renderReportPreview()" class="w-full rounded-xl border border-sky-200 bg-sky-50 text-sky-900 px-3 py-2 text-sm font-semibold">
+              <option value="2569">ปีการศึกษา 2569</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">2. ประเภทบัญชีรายชื่อ</label>
+            <select id="reportCategorySelect" onchange="renderReportPreview()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium">
+              <option value="fame">1. ด้านสร้างชื่อเสียง (รางวัลชนะเลิศ)</option>
+              <option value="academic">2. คนดีศรีคงคา (ด้านผลการเรียนดี)</option>
+              <option value="moral">3. คนดีศรีคงคา (ด้านคุณธรรมจริยธรรม)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">3. กรองตามระดับชั้น</label>
+            <select id="reportGradeFilter" onchange="renderReportPreview()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium">
+              <option value="ALL">ทุกระดับชั้น (ม.1 - ม.6)</option>
+              <option value="1">มัธยมศึกษาปีที่ 1</option>
+              <option value="2">มัธยมศึกษาปีที่ 2</option>
+              <option value="3">มัธยมศึกษาปีที่ 3</option>
+              <option value="4">มัธยมศึกษาปีที่ 4</option>
+              <option value="5">มัธยมศึกษาปีที่ 5</option>
+              <option value="6">มัธยมศึกษาปีที่ 6</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">4. ค้นหาชื่อ / รหัส / ห้องเรียน</label>
+            <input type="text" id="reportSearchInput" oninput="renderReportPreview()" placeholder="พิมพ์คำค้นหา..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-300 outline-none">
+          </div>
+        </div>
+      </div>
+
+      <div id="printArea" class="overflow-x-auto pb-8">
+        <div class="no-print max-w-[860px] mx-auto mb-3 px-4 py-2.5 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-sky-900 flex flex-wrap items-center justify-between gap-2">
+          <span><i class="fa-solid fa-file-lines mr-1.5 text-sky-600"></i><b>มาตรฐานหนังสือราชการ A4:</b> ฟอนต์ TH SarabunPSK (หัวเรื่อง 20 pt / ตาราง 16 pt) | พบข้อมูล <b id="reportTotalCountBadge">0</b> รายการ</span>
+          <span>กั้นหน้าซ้าย 3.0 ซม. | บน 2.5 ซม. | ขวา 2.0 ซม. | ล่าง 2.0 ซม.</span>
+        </div>
+
+        <div class="gov-report-wrapper">
+          <div id="a4TableContainer" class="gov-report-paper">
+            <div class="text-center mb-4">
+              <h1 id="reportMainTitle">บัญชีรายชื่อนักเรียนผู้ได้รับรางวัลด้านสร้างชื่อเสียง (รางวัลชนะเลิศ)</h1>
+              <h2 id="reportSubTitle">โรงเรียนคงคาราม ประจำปีการศึกษา 2569</h2>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="gov-table min-w-[640px]">
+                <colgroup id="reportTableColgroup">
+                  <col style="width: 40px;">
+                  <col style="width: 68px;">
+                  <col style="width: 62px;">
+                  <col style="width: 20%;">
+                  <col style="width: auto;">
+                  <col style="width: 15%;">
+                </colgroup>
+                <thead id="reportTableHead">
+                  <tr>
+                    <th class="col-seq">ที่</th>
+                    <th class="col-id">รหัส นร.</th>
+                    <th class="col-room">ชั้น/ห้อง</th>
+                    <th class="col-name-fame">ชื่อ - นามสกุล</th>
+                    <th class="col-comp-fame">รายการแข่งขัน</th>
+                    <th class="col-note-fame">หมายเหตุ</th>
+                  </tr>
+                </thead>
+                <tbody id="reportTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="mt-3 text-right" id="reportFooterSummary">รวมทั้งสิ้น 0 รายการ</div>
+          </div>
+        </div>
+
+        <div id="a4CertContainer" class="hidden max-w-4xl mx-auto space-y-6">
+          <div id="certificatesRenderList" class="space-y-6"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. แท็บคู่มือการใช้งาน -->
+    <section id="tab-manual" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-sm space-y-6">
+        <div class="border-b border-slate-100 pb-4">
+          <h2 class="text-2xl font-bold text-slate-800">คู่มือการใช้งานและการติดตั้งระบบ (GitHub + Google Apps Script)</h2>
+          <p class="text-sm text-slate-500 mt-1">แนวทางการติดตั้งระบบอัตโนมัติบน Google Apps Script และการนำ index.html ขึ้น GitHub Pages</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-sm">
+          <div class="p-5 rounded-2xl bg-sky-50 border border-sky-100 space-y-2">
+            <h3 class="font-bold text-sky-900 text-base">1. ติดตั้งหลังบ้าน (Google Apps Script)</h3>
+            <ul class="list-disc list-inside text-slate-700 space-y-1.5 text-xs leading-relaxed">
+              <li>สร้างโปรเจกต์ Google Apps Script วางโค้ด <b>Code.gs</b></li>
+              <li>เลือกฟังก์ชัน <b>setupFullSystemAuto</b> แล้วกด <b>Run</b> ระบบจะสร้าง Google Sheets และโฟลเดอร์ Drive อัตโนมัติ</li>
+              <li>กด <b>Deploy ➔ New deployment ➔ Web app</b> ตั้งค่า Who has access เป็น <b>Anyone</b> แล้วคัดลอก Web App URL</li>
+            </ul>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-100 space-y-2">
+            <h3 class="font-bold text-emerald-900 text-base">2. นำหน้าเว็บขึ้น GitHub Pages</h3>
+            <ul class="list-disc list-inside text-slate-700 space-y-1.5 text-xs leading-relaxed">
+              <li>นำไฟล์ <b>index.html</b> อัปโหลดขึ้น Repository บน GitHub และเปิดใช้งาน GitHub Pages</li>
+              <li>นำลิงก์ Web App URL จาก Google Apps Script มาใส่ในตัวแปร <b>GITHUB_DEFAULT_GAS_URL</b> บรรทัดต้นไฟล์ index.html หรือกรอกผ่านแถบเชื่อมต่อด้านบนหน้าเว็บ</li>
+            </ul>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-pink-50 border border-pink-100 space-y-2">
+            <h3 class="font-bold text-pink-900 text-base">3. การบันทึกข้อมูลและออกรายงาน A4</h3>
+            <ul class="list-disc list-inside text-slate-700 space-y-1.5 text-xs leading-relaxed">
+              <li><b>สารสนเทศกลุ่มสาระ:</b> กรอกรหัสนักเรียน 5 หลักและรายการแข่งขัน (รางวัลชนะเลิศ)</li>
+              <li><b>ครูที่ปรึกษา:</b> บันทึกด้านผลการเรียนดี และด้านคุณธรรมจริยธรรมตามโควตาห้องเรียน</li>
+              <li><b>รายงาน A4:</b> พิมพ์บัญชีรายชื่อตามมาตรฐานงานสารบรรณได้ทันที</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ป๊อปอัปแสดงเงื่อนไขการกรอกข้อมูล -->
+  <div id="conditionModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-xl border border-amber-100">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl">
+          <i class="fa-solid fa-clipboard-check"></i>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-slate-800">เงื่อนไขและข้อกำหนดการกรอกข้อมูล</h3>
+          <p class="text-xs text-slate-500">กรุณาอ่านรายละเอียดให้ครบถ้วนก่อนบันทึกข้อมูล</p>
+        </div>
+      </div>
+      <div id="conditionModalContent" class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 text-sm text-slate-700 whitespace-pre-line leading-relaxed max-h-72 overflow-y-auto"></div>
+      <div class="mt-5 flex justify-end">
+        <button onclick="closeConditionModal()" class="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm shadow-sm transition">
+          รับทราบและเริ่มกรอกข้อมูล
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- กล่องแจ้งเตือน Toast -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-800 text-white px-5 py-3.5 rounded-2xl shadow-lg text-sm flex items-center gap-3 no-print">
+    <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+    <span id="toastMessage">ข้อความแจ้งเตือน</span>
+  </div>
+
+  <!-- ========================================================================
+       ส่วนควบคุมการทำงานฝั่ง Client + Hybrid API Bridge (GitHub & GAS)
+       ======================================================================== -->
+  <script>
+    let appState = {
+      config: {},
+      rooms: [],
+      depts: [],
+      announcements: [],
+      availableYears: [],
+      passwordsList: [],
+      studentMap: {},
+      records: { fame: [], academic: [], moral: [] },
+      currentUser: null,
+      selectedLoginRole: 'dept',
+      chartInstance: null
+    };
+
+    /**
+     * ตัวเชื่อม API อัจฉริยะ (รองรับทั้ง google.script.run และ fetch POST สำหรับ GitHub Pages)
+     */
+    function getEffectiveGasUrl() {
+      const savedUrl = localStorage.getItem('KONDEE_GAS_WEBAPP_URL') || '';
+      if (savedUrl && savedUrl.startsWith('http')) return savedUrl;
+      if (GITHUB_DEFAULT_GAS_URL && GITHUB_DEFAULT_GAS_URL.startsWith('http')) return GITHUB_DEFAULT_GAS_URL;
+      if (INITIAL_WEBAPP_URL && INITIAL_WEBAPP_URL.startsWith('http') && !INITIAL_WEBAPP_URL.includes('<?=')) {
+        return INITIAL_WEBAPP_URL;
+      }
+      return '';
+    }
+
+    function isNativeGasEnvironment() {
+      return typeof google !== 'undefined' && google.script && google.script.run;
+    }
+
+    function callBackend(action, args = []) {
+      return new Promise((resolve, reject) => {
+        if (isNativeGasEnvironment()) {
+          google.script.run
+            .withSuccessHandler(res => resolve(res))
+            .withFailureHandler(err => reject(err))[action](...args);
+          return;
+        }
+
+        const gasUrl = getEffectiveGasUrl();
+        if (!gasUrl) {
+          reject(new Error('NO_GAS_URL'));
+          return;
+        }
+
+        fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: action, args: args })
+        })
+          .then(res => res.json())
+          .then(json => {
+            if (json && json.success) resolve(json.data);
+            else reject(new Error((json && json.error) || 'API Error'));
+          })
+          .catch(err => reject(err));
+      });
+    }
+
+    function saveQuickGasUrl() {
+      const url = document.getElementById('quickGasUrlInput').value.trim();
+      if (!url || !url.startsWith('https://script.google.com/')) {
+        showToast('กรุณากรอกลิงก์ Google Apps Script Web App URL ให้ถูกต้อง', true);
+        return;
+      }
+      localStorage.setItem('KONDEE_GAS_WEBAPP_URL', url);
+      document.getElementById('githubApiSetupBanner').classList.add('hidden');
+      showToast('บันทึก Web App URL แล้ว กำลังโหลดข้อมูล...');
+      loadInitialSystemData();
+    }
+
+    window.onload = function() {
+      loadInitialSystemData();
+    };
+
+    function showToast(msg, isError = false) {
+      const box = document.getElementById('toastBox');
+      const icon = document.getElementById('toastIcon');
+      const text = document.getElementById('toastMessage');
+      text.textContent = msg;
+      icon.className = isError
+        ? 'fa-solid fa-circle-exclamation text-rose-400 text-lg'
+        : 'fa-solid fa-circle-check text-emerald-400 text-lg';
+      box.classList.remove('hidden');
+      setTimeout(() => box.classList.add('hidden'), 3500);
+    }
+
+    function formatThaiRoom(val) {
+      const s = String(val || '').trim();
+      if (!s) return '';
+      return s.startsWith('ม.') ? s : `ม.${s.replace(/^ม\.\s*/i, '')}`;
+    }
+
+    function loadInitialSystemData() {
+      const statusChip = document.getElementById('connectionStatusChip');
+
+      if (!isNativeGasEnvironment() && !getEffectiveGasUrl()) {
+        document.getElementById('githubApiSetupBanner').classList.remove('hidden');
+        if (statusChip) {
+          statusChip.textContent = 'โหมดออฟไลน์ / รอเชื่อมต่อ GAS URL';
+          statusChip.className = 'px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold';
+        }
+        loadPreviewMockData();
+        return;
+      }
+
+      Promise.all([
+        callBackend('getInitialPublicData'),
+        callBackend('getStudentDirectory'),
+        callBackend('getAllRecordsData')
+      ])
+        .then(([pubRes, stMap, recData]) => {
+          appState.config = pubRes.config || {};
+          appState.rooms = (pubRes.rooms || []).map(r => ({ ...r, room: formatThaiRoom(r.room) }));
+          appState.depts = pubRes.depts || [];
+          appState.announcements = pubRes.announcements || [];
+          appState.availableYears = pubRes.availableYears || [appState.config['ACADEMIC_YEAR'] || '2569'];
+          appState.studentMap = stMap || {};
+          appState.records = recData || { fame: [], academic: [], moral: [] };
+
+          if (pubRes.sheetId && !appState.config.CUSTOM_SHEET_ID) {
+            appState.config.CUSTOM_SHEET_ID = pubRes.sheetId;
+          }
+
+          document.getElementById('headerAcademicYear').textContent = appState.config['ACADEMIC_YEAR'] || '2569';
+          document.getElementById('adminSchemaVersion').textContent = pubRes.schemaVersion || 'v1.2';
+          document.getElementById('totalStudentsCount').textContent = Object.keys(appState.studentMap).length.toLocaleString();
+
+          if (statusChip) {
+            statusChip.textContent = isNativeGasEnvironment() ? 'เชื่อมต่อ Google Sheets แล้ว' : 'GitHub ➔ Google Sheets ออนไลน์';
+            statusChip.className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold';
+          }
+
+          populateYearSelectors();
+          populateLoginDropdowns();
+          renderPublicAnnouncements();
+          populateAdminSettingsForm();
+          updatePublicYearStats();
+        })
+        .catch(err => {
+          if (statusChip) {
+            statusChip.textContent = 'เชื่อมต่อฐานข้อมูลไม่สำเร็จ (ใช้โหมดตัวอย่าง)';
+            statusChip.className = 'px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-semibold';
+          }
+          loadPreviewMockData();
+        });
+    }
+
+    function loadPreviewMockData() {
+      appState.config = {
+        ACADEMIC_YEAR: '2569',
+        MORAL_QUOTA_PER_ROOM: '2',
+        POPUP_FAME_CONDITION: '1. กรอกรหัสประจำตัวนักเรียน 5 หลัก ระบบจะดึงชื่อ-สกุลและชั้นเรียนให้อัตโนมัติ\n2. ระบุชื่อรายการแข่งขันให้ครบถ้วนตามเกียรติบัตรจริง (เฉพาะรางวัลชนะเลิศ)',
+        POPUP_ADVISOR_CONDITION: '1. ด้านผลการเรียนดี: บังคับกรอกรหัสประจำตัวนักเรียนและเกรดเฉลี่ย\n2. ด้านคุณธรรมจริยธรรม: บันทึกได้ไม่เกินโควตาที่โรงเรียนกำหนดต่อห้องเรียน',
+        ADMIN_PASSWORD: '11052524',
+        DRIVE_ROOT_PATH: 'ระบบบันทึกข้อมูลคนดีศรีคงคา_คลังเอกสาร'
+      };
+      appState.depts = [
+        { dept: 'กลุ่มสาระการเรียนรู้ภาษาไทย', head: 'สารสนเทศกลุ่มสาระฯ ภาษาไทย' },
+        { dept: 'กลุ่มสาระการเรียนรู้คณิตศาสตร์', head: 'สารสนเทศกลุ่มสาระฯ คณิตศาสตร์' },
+        { dept: 'กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี', head: 'สารสนเทศกลุ่มสาระฯ วิทยาศาสตร์ฯ' },
+        { dept: 'กลุ่มสาระการเรียนรู้สังคมศึกษา ศาสนา และวัฒนธรรม', head: 'สารสนเทศกลุ่มสาระฯ สังคมศึกษาฯ' },
+        { dept: 'กลุ่มสาระการเรียนรู้สุขศึกษาและพลศึกษา', head: 'สารสนเทศกลุ่มสาระฯ สุขศึกษาฯ' },
+        { dept: 'กลุ่มสาระการเรียนรู้ศิลปะ', head: 'สารสนเทศกลุ่มสาระฯ ศิลปะ' },
+        { dept: 'กลุ่มสาระการเรียนรู้การงานอาชีพ', head: 'สารสนเทศกลุ่มสาระฯ การงานอาชีพ' },
+        { dept: 'กลุ่มสาระการเรียนรู้ภาษาต่างประเทศ', head: 'สารสนเทศกลุ่มสาระฯ ภาษาต่างประเทศ' },
+        { dept: 'กิจกรรมพัฒนาผู้เรียน', head: 'สารสนเทศกิจกรรมพัฒนาผู้เรียน' }
+      ];
+      appState.rooms = generateDefault60Rooms();
+      appState.announcements = [
+        { id: 'ANN-01', date: '14/12/2569', title: 'เปิดระบบบันทึกข้อมูลคนดีศรีคงคาและสร้างชื่อเสียง ประจำปีการศึกษา 2569', detail: 'ขอให้สารสนเทศกลุ่มสาระการเรียนรู้และครูที่ปรึกษาระดับชั้น ม.1 - ม.6 ดำเนินการกรอกข้อมูลนักเรียนภายในกำหนดเวลา', link: '#' }
+      ];
+      appState.availableYears = ['2569'];
+      appState.studentMap = {
+        '10001': { id: '10001', prefix: 'เด็กชาย', firstName: 'กิตติภพ', lastName: 'รักเรียน', fullName: 'เด็กชายกิตติภพ รักเรียน', number: '1', room: 'ม.1/1', advisor: 'ครู ก. (สมชาย ใจดี) / ครู ข. (สมหญิง รักไทย)' },
+        '10002': { id: '10002', prefix: 'เด็กหญิง', firstName: 'ณัฐณิชา', lastName: 'ใจดี', fullName: 'เด็กหญิงณัฐณิชา ใจดี', number: '2', room: 'ม.1/1', advisor: 'ครู ก. (สมชาย ใจดี) / ครู ข. (สมหญิง รักไทย)' },
+        '10003': { id: '10003', prefix: 'เด็กหญิง', firstName: 'พิมพ์ชนก', lastName: 'มีวินัย', fullName: 'เด็กหญิงพิมพ์ชนก มีวินัย', number: '3', room: 'ม.1/1', advisor: 'ครู ก. (สมชาย ใจดี) / ครู ข. (สมหญิง รักไทย)' },
+        '20001': { id: '20001', prefix: 'นาย', firstName: 'ธนากร', lastName: 'เก่งกล้า', fullName: 'นายธนากร เก่งกล้า', number: '1', room: 'ม.4/1', advisor: 'ครู ค. (วิชัย เก่งงาน) / ครู ง. (มานี มีสุข)' }
+      };
+      appState.records = {
+        fame: [['FAME-1', '2569', '14/12/2569 09:30', 'กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี', '10001', 'เด็กชาย', 'เด็กชายกิตติภพ รักเรียน', '1', 'ม.1/1', 'การแข่งขันหุ่นยนต์ระดับชาติ', 'ตัวแทนภาคกลาง']],
+        academic: [['ACAD-1', '2569', '14/12/2569 10:00', 'ม.1/1', '10002', 'เด็กหญิง', 'เด็กหญิงณัฐณิชา ใจดี', '2', '3.98', 'ผลการเรียนดีเยี่ยมอันดับ 1 ของห้อง', 'ครู ก.']],
+        moral: [['MORAL-1', '2569', '14/12/2569 10:05', 'ม.1/1', '10003', 'เด็กหญิง', 'เด็กหญิงพิมพ์ชนก มีวินัย', '3', 'จิตอาสาช่วยเหลือเพื่อนและโรงเรียนสม่ำเสมอ', 'ครู ข.']]
+      };
+      appState.passwordsList = [
+        ...appState.depts.map(d => ({ role: 'dept', target: d.dept, name: d.head, password: '1234' })),
+        ...appState.rooms.map(r => ({ role: 'advisor', target: r.room, name: [r.advisor1, r.advisor2].filter(Boolean).join(' / '), password: '1234' }))
+      ];
+
+      document.getElementById('headerAcademicYear').textContent = appState.config.ACADEMIC_YEAR;
+      document.getElementById('totalStudentsCount').textContent = Object.keys(appState.studentMap).length.toLocaleString();
+      populateYearSelectors();
+      populateLoginDropdowns();
+      renderPublicAnnouncements();
+      populateAdminSettingsForm();
+      updatePublicYearStats();
+    }
+
+    function generateDefault60Rooms() {
+      const list = [];
+      for (let g = 1; g <= 6; g++) {
+        const maxR = g <= 3 ? 11 : 9;
+        for (let r = 1; r <= maxR; r++) {
+          const rm = `ม.${g}/${r}`;
+          list.push({ room: rm, advisor1: `ครูที่ปรึกษา 1 (${rm})`, advisor2: `ครูที่ปรึกษา 2 (${rm})` });
+        }
+      }
+      return list;
+    }
+
+    function switchMainTab(tabName) {
+      ['portal', 'workspace', 'report', 'manual'].forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`nav-${t}`);
+        if (el) el.classList.add('hidden');
+        if (btn) {
+          btn.classList.remove('bg-sky-100', 'text-sky-800', 'font-semibold');
+          btn.classList.add('text-slate-600');
+        }
+      });
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`nav-${tabName}`);
+      activeBtn.classList.add('bg-sky-100', 'text-sky-800', 'font-semibold');
+      activeBtn.classList.remove('text-slate-600');
+      if (tabName === 'report') renderReportPreview();
+    }
+
+    function switchAdminSubTab(subName) {
+      ['overview', 'people', 'system'].forEach(s => {
+        document.getElementById(`adminPanel-${s}`).classList.add('hidden');
+        document.getElementById(`adminSubTab-${s}`).className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition';
+      });
+      document.getElementById(`adminPanel-${subName}`).classList.remove('hidden');
+      document.getElementById(`adminSubTab-${subName}`).className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-sky-600 text-white shadow-sm transition';
+
+      if (subName === 'overview') {
+        renderAdminChart();
+        renderAdvisorSubmissionStatus();
+      } else if (subName === 'people') {
+        renderAdvisorManageRows();
+      } else if (subName === 'system') {
+        loadPasswordsManageList();
+        renderAnnouncementManageList();
+        loadBackupFiles();
+      }
+    }
+
+    function switchAdvisorSubTab(subName) {
+      const isAcad = subName === 'academic';
+      document.getElementById('advisorForm-academic').classList.toggle('hidden', !isAcad);
+      document.getElementById('advisorForm-moral').classList.toggle('hidden', isAcad);
+      document.getElementById('subTab-academic').className = isAcad
+        ? 'px-5 py-2.5 rounded-2xl font-semibold text-sm bg-emerald-600 text-white shadow-sm transition'
+        : 'px-5 py-2.5 rounded-2xl font-semibold text-sm bg-white text-slate-600 border border-slate-200 transition';
+      document.getElementById('subTab-moral').className = !isAcad
+        ? 'px-5 py-2.5 rounded-2xl font-semibold text-sm bg-pink-600 text-white shadow-sm transition'
+        : 'px-5 py-2.5 rounded-2xl font-semibold text-sm bg-white text-slate-600 border border-slate-200 transition';
+    }
+
+    function selectLoginRole(role) {
+      appState.selectedLoginRole = role;
+      ['dept', 'advisor', 'admin'].forEach(r => {
+        document.getElementById(`roleBtn-${r}`).className = r === role
+          ? 'py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-sky-700 shadow-sm transition'
+          : 'py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 transition';
+        document.getElementById(`loginField-${r}`).classList.toggle('hidden', r !== role);
+      });
+    }
+
+    function populateLoginDropdowns() {
+      const deptSelect = document.getElementById('loginDeptSelect');
+      if (deptSelect) {
+        deptSelect.innerHTML = appState.depts.map(d => `<option value="${d.dept}">${d.dept}</option>`).join('');
+      }
+      updateLoginRoomOptions();
+    }
+
+    function updateLoginRoomOptions() {
+      const grade = document.getElementById('loginGradeSelect').value;
+      const roomEl = document.getElementById('loginRoomSelect');
+      const roomsInGrade = appState.rooms.filter(r => formatThaiRoom(r.room).startsWith(`ม.${grade}/`));
+      const fallbackCount = Number(grade) <= 3 ? 11 : 9;
+      const list = roomsInGrade.length > 0
+        ? roomsInGrade
+        : Array.from({ length: fallbackCount }, (_, idx) => ({ room: `ม.${grade}/${idx + 1}`, advisor1: '-', advisor2: '' }));
+
+      roomEl.innerHTML = list.map(r => {
+        const rm = formatThaiRoom(r.room);
+        return `<option value="${rm}">${rm}</option>`;
+      }).join('');
+      updateAdvisorConfirmationBox();
+    }
+
+    function updateAdvisorConfirmationBox() {
+      const roomKey = formatThaiRoom(document.getElementById('loginRoomSelect').value);
+      const found = appState.rooms.find(r => formatThaiRoom(r.room) === roomKey);
+      document.getElementById('advisorConfirmRoomTitle').textContent = `ชั้นมัธยมศึกษาปีที่ ${roomKey.replace(/^ม\./, '')} (${roomKey})`;
+      const names = found ? [found.advisor1, found.advisor2].filter(Boolean).join(' / ') : '-';
+      document.getElementById('advisorConfirmNames').textContent = `ครูที่ปรึกษา: ${names || 'ยังไม่ได้ระบุรายชื่อ'}`;
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const role = appState.selectedLoginRole;
+      const password = document.getElementById('loginPassword').value.trim();
+      const identifier = role === 'dept'
+        ? document.getElementById('loginDeptSelect').value
+        : (role === 'advisor' ? document.getElementById('loginRoomSelect').value : 'ADMIN');
+
+      const btn = document.getElementById('btnLoginSubmit');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>กำลังตรวจสอบสิทธิ์...';
+
+      callBackend('loginUser', [role, identifier, password])
+        .then(res => {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-right-to-bracket mr-2"></i>ยืนยันเข้าสู่ระบบ';
+          if (!res.success) {
+            showToast(res.message || 'เข้าสู่ระบบไม่สำเร็จ', true);
+            return;
+          }
+          onLoginSuccess(res);
+        })
+        .catch(() => {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-right-to-bracket mr-2"></i>ยืนยันเข้าสู่ระบบ';
+          if (role === 'admin' && password === (appState.config.ADMIN_PASSWORD || '11052524')) {
+            onLoginSuccess({ success: true, role: 'admin', name: 'ผู้ดูแลระบบ (งานสารสนเทศ)' });
+          } else if (role !== 'admin' && password === '1234') {
+            onLoginSuccess({
+              success: true,
+              role: role,
+              dept: identifier,
+              room: identifier,
+              name: identifier,
+              moralQuota: parseInt(appState.config.MORAL_QUOTA_PER_ROOM || '2', 10)
+            });
+          } else {
+            showToast('รหัสผ่านไม่ถูกต้อง', true);
+          }
+        });
+    }
+
+    function onLoginSuccess(user) {
+      appState.currentUser = user;
+      document.getElementById('loginPassword').value = '';
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('userStatusBadge').innerHTML = `
+        <span class="px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+          <i class="fa-solid fa-circle-user mr-1"></i>${user.name || user.dept || user.room}
+        </span>
+      `;
+
+      if (user.role === 'dept') {
+        document.getElementById('workspace-dept').classList.remove('hidden');
+        document.getElementById('deptWorkspaceTitle').textContent = user.dept;
+        document.getElementById('fameInputRows').innerHTML = '';
+        addFameRow();
+        openConditionModal();
+      } else if (user.role === 'advisor') {
+        document.getElementById('workspace-advisor').classList.remove('hidden');
+        document.getElementById('advisorWorkspaceTitle').textContent = `ห้องเรียน ${formatThaiRoom(user.room)}`;
+        document.getElementById('advisorNamesSubtitle').textContent = `ครูที่ปรึกษา: ${user.name}`;
+        const quota = user.moralQuota || parseInt(appState.config.MORAL_QUOTA_PER_ROOM || '2', 10);
+        document.getElementById('badgeMoralQuota').textContent = quota;
+        document.getElementById('labelMoralQuota').textContent = quota;
+        document.getElementById('academicInputRows').innerHTML = '';
+        addAcademicRow();
+        renderMoralRows(quota);
+        openConditionModal();
+      } else if (user.role === 'admin') {
+        document.getElementById('workspace-admin').classList.remove('hidden');
+        switchAdminSubTab('overview');
+      }
+
+      updateAdminOnlyReportControls();
+      showToast('เข้าสู่ระบบสำเร็จ');
+    }
+
+    function updateAdminOnlyReportControls() {
+      const isAdmin = appState.currentUser && appState.currentUser.role === 'admin';
+      ['btnModeTable', 'btnModeCert', 'btnExportReportExcel'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !isAdmin);
+      });
+      if (!isAdmin) togglePrintMode('table');
+    }
+
+    function logoutUser() {
+      appState.currentUser = null;
+      updateAdminOnlyReportControls();
+      ['workspace-dept', 'workspace-advisor', 'workspace-admin'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById('loginBox').classList.remove('hidden');
+      document.getElementById('userStatusBadge').innerHTML = `
+        <span class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+          <i class="fa-solid fa-user-lock mr-1"></i>ผู้เยี่ยมชมทั่วไป
+        </span>
+      `;
+      showToast('ออกจากระบบเรียบร้อยแล้ว');
+    }
+
+    function openConditionModal() {
+      const user = appState.currentUser;
+      const contentEl = document.getElementById('conditionModalContent');
+      contentEl.textContent = (user && user.role === 'dept')
+        ? (user.popupCondition || appState.config.POPUP_FAME_CONDITION || '')
+        : (user && user.role === 'advisor')
+          ? (user.popupCondition || appState.config.POPUP_ADVISOR_CONDITION || '')
+          : 'กรุณาตรวจสอบข้อมูลนักเรียนให้ถูกต้องก่อนกดบันทึก';
+      document.getElementById('conditionModal').classList.remove('hidden');
+    }
+
+    function closeConditionModal() {
+      document.getElementById('conditionModal').classList.add('hidden');
+    }
+
+    // --- ส่วนบันทึกข้อมูลทั้ง 3 ด้าน ---
+    function toggleFameImportBox() { document.getElementById('fameImportBox').classList.toggle('hidden'); }
+    function downloadFameCsvTemplate() {
+      downloadCsvFile('\uFEFFรหัสนักเรียน,รายการแข่งขัน,หมายเหตุ\n10001,การแข่งขันหุ่นยนต์ระดับชาติ,ตัวแทนภาคกลาง', 'ตัวอย่าง_Import_สร้างชื่อเสียง.csv');
+    }
+    function handleFameCsvUpload(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => { document.getElementById('famePasteArea').value = ev.target.result; };
+      r.readAsText(f, 'UTF-8');
+    }
+    function applyImportedFameToTable() {
+      const raw = document.getElementById('famePasteArea').value.trim();
+      if (!raw) return showToast('กรุณาวางข้อมูลก่อน', true);
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const tbody = document.getElementById('fameInputRows');
+      let count = 0;
+      lines.forEach((line, idx) => {
+        const cols = parseDelimitedLine(line);
+        if (idx === 0 && cols[0].includes('รหัส')) return;
+        if (!cols[0]) return;
+        if (count === 0 && tbody.children.length === 1 && !tbody.querySelector('.fame-id').value.trim()) tbody.innerHTML = '';
+        addFameRow({ studentId: cols[0].trim(), competition: (cols[1] || '').trim(), note: (cols[2] || '').trim() });
+        count++;
+      });
+      if (count > 0) {
+        document.getElementById('fameImportBox').classList.add('hidden');
+        showToast(`นำเข้าข้อมูล ${count} รายการแล้ว`);
+      }
+    }
+
+    function addFameRow(prefill = {}) {
+      const tbody = document.getElementById('fameInputRows');
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-sky-50/40';
+      tr.innerHTML = `
+        <td class="p-2.5 text-center font-semibold text-slate-500 row-num">${tbody.children.length + 1}</td>
+        <td class="p-2.5"><input type="text" value="${prefill.studentId || ''}" oninput="lookupStudentInRow(this)" placeholder="เช่น 10001" class="fame-id w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs"></td>
+        <td class="p-2.5 font-medium text-slate-700 st-fullname">-</td>
+        <td class="p-2.5 text-center text-slate-600 st-number">-</td>
+        <td class="p-2.5 text-center text-slate-600 st-room">-</td>
+        <td class="p-2.5"><input type="text" value="${prefill.competition || ''}" placeholder="ระบุรายการแข่งขัน..." class="fame-comp w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs"></td>
+        <td class="p-2.5"><input type="text" value="${prefill.note || ''}" placeholder="หมายเหตุ" class="fame-note w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs"></td>
+        <td class="p-2.5 text-center"><button type="button" onclick="removeTableRow(this, 'fameInputRows')" class="text-rose-500"><i class="fa-solid fa-trash-can"></i></button></td>
+      `;
+      tbody.appendChild(tr);
+      if (prefill.studentId) lookupStudentInRow(tr.querySelector('.fame-id'));
+    }
+
+    function submitFameForm() {
+      const payload = [];
+      for (const tr of document.querySelectorAll('#fameInputRows tr')) {
+        const stId = tr.querySelector('.fame-id').value.trim();
+        const comp = tr.querySelector('.fame-comp').value.trim();
+        const note = tr.querySelector('.fame-note').value.trim();
+        if (!stId && !comp) continue;
+        const st = appState.studentMap[stId];
+        if (!st) return showToast(`ไม่พบรหัสนักเรียน "${stId}"`, true);
+        if (!comp) return showToast(`กรุณากรอกรายการแข่งขันของ ${st.fullName}`, true);
+        payload.push({ studentId: st.id, prefix: st.prefix, fullName: st.fullName, number: st.number, room: st.room, competition: comp, note: note });
+      }
+      if (!payload.length) return showToast('กรุณากรอกข้อมูลอย่างน้อย 1 รายการ', true);
+
+      const deptName = appState.currentUser ? appState.currentUser.dept : 'กลุ่มสาระการเรียนรู้';
+      const btn = document.getElementById('btnSubmitFame');
+      btn.disabled = true;
+      callBackend('saveFameRecords', [deptName, payload])
+        .then(res => {
+          btn.disabled = false;
+          showToast(res.message, !res.success);
+          if (res.success) {
+            document.getElementById('fameInputRows').innerHTML = '';
+            addFameRow();
+            refreshAllRecords();
+          }
+        })
+        .catch(() => {
+          btn.disabled = false;
+          showToast('บันทึกสำเร็จ (โหมดออฟไลน์)');
+        });
+    }
+
+    function addAcademicRow() {
+      const tbody = document.getElementById('academicInputRows');
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-emerald-50/40';
+      tr.innerHTML = `
+        <td class="p-2.5 text-center font-semibold text-slate-500 row-num">${tbody.children.length + 1}</td>
+        <td class="p-2.5"><input type="text" oninput="lookupStudentInRow(this)" placeholder="รหัสนักเรียน" class="acad-id w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs"></td>
+        <td class="p-2.5 font-medium text-slate-700 st-fullname">-</td>
+        <td class="p-2.5 text-center text-slate-600 st-room">-</td>
+        <td class="p-2.5"><input type="number" step="0.01" min="0" max="4.00" placeholder="เช่น 3.85" class="acad-gpa w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs"></td>
+        <td class="p-2.5"><input type="text" placeholder="หมายเหตุ" class="acad-note w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs"></td>
+        <td class="p-2.5 text-center"><button type="button" onclick="removeTableRow(this, 'academicInputRows')" class="text-rose-500"><i class="fa-solid fa-trash-can"></i></button></td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    function submitAcademicForm() {
+      const payload = [];
+      for (const tr of document.querySelectorAll('#academicInputRows tr')) {
+        const stId = tr.querySelector('.acad-id').value.trim();
+        const gpa = tr.querySelector('.acad-gpa').value.trim();
+        const note = tr.querySelector('.acad-note').value.trim();
+        if (!stId && !gpa) continue;
+        const st = appState.studentMap[stId];
+        if (!st) return showToast(`ไม่พบรหัสนักเรียน "${stId}"`, true);
+        if (!gpa) return showToast(`กรุณากรอกเกรดเฉลี่ยของ ${st.fullName}`, true);
+        payload.push({ studentId: st.id, prefix: st.prefix, fullName: st.fullName, number: st.number, room: st.room, gpa: gpa, note: note });
+      }
+      if (!payload.length) return showToast('กรุณากรอกข้อมูลอย่างน้อย 1 คน', true);
+
+      const room = appState.currentUser ? formatThaiRoom(appState.currentUser.room) : 'ม.1/1';
+      const recorder = appState.currentUser ? appState.currentUser.name : 'ครูที่ปรึกษา';
+      const btn = document.getElementById('btnSubmitAcademic');
+      btn.disabled = true;
+      callBackend('saveAcademicRecords', [room, recorder, payload])
+        .then(res => {
+          btn.disabled = false;
+          showToast(res.message, !res.success);
+          if (res.success) {
+            document.getElementById('academicInputRows').innerHTML = '';
+            addAcademicRow();
+            refreshAllRecords();
+          }
+        })
+        .catch(() => { btn.disabled = false; });
+    }
+
+    function renderMoralRows(quota) {
+      const tbody = document.getElementById('moralInputRows');
+      tbody.innerHTML = '';
+      for (let i = 1; i <= quota; i++) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="p-2.5 text-center font-semibold text-slate-500">${i}</td>
+          <td class="p-2.5"><input type="text" oninput="lookupStudentInRow(this)" placeholder="รหัสนักเรียน" class="moral-id w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs"></td>
+          <td class="p-2.5 font-medium text-slate-700 st-fullname">-</td>
+          <td class="p-2.5 text-center text-slate-600 st-room">-</td>
+          <td class="p-2.5"><input type="text" placeholder="ระบุพฤติกรรมเด่น / หมายเหตุ" class="moral-note w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs"></td>
+          <td class="p-2.5 text-center"><button type="button" onclick="clearMoralRow(this)" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-eraser"></i></button></td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function clearMoralRow(btn) {
+      const tr = btn.closest('tr');
+      tr.querySelector('.moral-id').value = '';
+      tr.querySelector('.moral-note').value = '';
+      tr.querySelector('.st-fullname').textContent = '-';
+      tr.querySelector('.st-room').textContent = '-';
+    }
+
+    function submitMoralForm() {
+      const payload = [];
+      for (const tr of document.querySelectorAll('#moralInputRows tr')) {
+        const stId = tr.querySelector('.moral-id').value.trim();
+        const note = tr.querySelector('.moral-note').value.trim();
+        if (!stId) continue;
+        const st = appState.studentMap[stId];
+        if (!st) return showToast(`ไม่พบรหัสนักเรียน "${stId}"`, true);
+        payload.push({ studentId: st.id, prefix: st.prefix, fullName: st.fullName, number: st.number, room: st.room, note: note });
+      }
+      if (!payload.length) return showToast('กรุณากรอกรหัสนักเรียนอย่างน้อย 1 คน', true);
+
+      const room = appState.currentUser ? formatThaiRoom(appState.currentUser.room) : 'ม.1/1';
+      const recorder = appState.currentUser ? appState.currentUser.name : 'ครูที่ปรึกษา';
+      const btn = document.getElementById('btnSubmitMoral');
+      btn.disabled = true;
+      callBackend('saveMoralRecords', [room, recorder, payload])
+        .then(res => {
+          btn.disabled = false;
+          showToast(res.message, !res.success);
+          if (res.success) {
+            renderMoralRows(parseInt(appState.config.MORAL_QUOTA_PER_ROOM || '2', 10));
+            refreshAllRecords();
+          }
+        })
+        .catch(() => { btn.disabled = false; });
+    }
+
+    function lookupStudentInRow(inputEl) {
+      const tr = inputEl.closest('tr');
+      const stId = inputEl.value.trim();
+      const st = appState.studentMap[stId];
+      const nameCell = tr.querySelector('.st-fullname');
+      const numCell = tr.querySelector('.st-number');
+      const roomCell = tr.querySelector('.st-room');
+      if (st) {
+        if (nameCell) { nameCell.textContent = st.fullName; nameCell.className = 'p-2.5 font-semibold text-emerald-700 st-fullname'; }
+        if (numCell) numCell.textContent = st.number || '-';
+        if (roomCell) roomCell.textContent = st.room || '-';
+      } else {
+        if (nameCell) { nameCell.textContent = stId ? 'ไม่พบรหัสนี้' : '-'; nameCell.className = stId ? 'p-2.5 font-medium text-rose-500 st-fullname' : 'p-2.5 font-medium text-slate-700 st-fullname'; }
+        if (numCell) numCell.textContent = '-';
+        if (roomCell) roomCell.textContent = '-';
+      }
+    }
+
+    function removeTableRow(btn, tbodyId) {
+      const tbody = document.getElementById(tbodyId);
+      if (tbody.children.length <= 1) return showToast('ต้องมีอย่างน้อย 1 แถวรายการ', true);
+      btn.closest('tr').remove();
+      Array.from(tbody.querySelectorAll('.row-num')).forEach((td, i) => { td.textContent = i + 1; });
+    }
+
+    function refreshAllRecords() {
+      callBackend('getAllRecordsData').then(data => {
+        appState.records = data || { fame: [], academic: [], moral: [] };
+        updatePublicYearStats();
+        if (appState.currentUser && appState.currentUser.role === 'admin') {
+          renderAdminChart();
+          renderAdvisorSubmissionStatus();
+        }
+      }).catch(() => {});
+    }
+
+    function populateYearSelectors() {
+      const years = appState.availableYears && appState.availableYears.length > 0 ? appState.availableYears : ['2569'];
+      const optsHtml = years.map(y => `<option value="${y}">ปีการศึกษา ${y}</option>`).join('') + `<option value="ALL">รวมทุกปีการศึกษา</option>`;
+      ['publicYearFilter', 'dashboardYearFilter', 'reportYearSelect'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = optsHtml;
+      });
+    }
+
+    function renderPublicAnnouncements() {
+      const container = document.getElementById('publicAnnouncementsList');
+      if (container) {
+        container.innerHTML = (!appState.announcements || !appState.announcements.length)
+          ? '<p class="text-sm text-slate-400">ยังไม่มีประกาศในขณะนี้</p>'
+          : appState.announcements.map(a => `
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                <span class="text-xs font-semibold text-sky-600"><i class="fa-regular fa-calendar mr-1"></i>${a.date}</span>
+                <h4 class="font-bold text-slate-800 text-sm mt-0.5">${a.title}</h4>
+                <p class="text-xs text-slate-600 mt-1">${a.detail}</p>
+              </div>
+            `).join('');
+      }
+      document.getElementById('publicCondFame').textContent = appState.config.POPUP_FAME_CONDITION || '-';
+      document.getElementById('publicCondAdvisor').textContent = appState.config.POPUP_ADVISOR_CONDITION || '-';
+      document.getElementById('publicMoralQuotaBadge').textContent = appState.config.MORAL_QUOTA_PER_ROOM || '2';
+    }
+
+    function filterRecordsByYear(records, year) {
+      if (!year || year === 'ALL') return records || [];
+      return (records || []).filter(r => String(r[1]).trim() === String(year).trim());
+    }
+
+    function updatePublicYearStats() {
+      const year = document.getElementById('publicYearFilter').value;
+      document.getElementById('statPublicFame').textContent = filterRecordsByYear(appState.records.fame, year).length;
+      document.getElementById('statPublicAcad').textContent = filterRecordsByYear(appState.records.academic, year).length;
+      document.getElementById('statPublicMoral').textContent = filterRecordsByYear(appState.records.moral, year).length;
+    }
+
+    // --- Admin Controls ---
+    function onDashboardYearChange() { renderAdminChart(); renderAdvisorSubmissionStatus(); }
+
+    function renderAdminChart() {
+      const canvas = document.getElementById('adminStatsChart');
+      if (!canvas) return;
+      const year = document.getElementById('dashboardYearFilter').value;
+      if (appState.chartInstance) appState.chartInstance.destroy();
+      appState.chartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ['ด้านสร้างชื่อเสียง', 'คนดีศรีคงคา (ผลการเรียนดี)', 'คนดีศรีคงคา (คุณธรรมจริยธรรม)'],
+          datasets: [{
+            data: [
+              filterRecordsByYear(appState.records.fame, year).length,
+              filterRecordsByYear(appState.records.academic, year).length,
+              filterRecordsByYear(appState.records.moral, year).length
+            ],
+            backgroundColor: ['#38BDF8', '#34D399', '#F472B6'],
+            borderRadius: 12,
+            barThickness: 54
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+    }
+
+    function renderAdvisorSubmissionStatus() {
+      const tbody = document.getElementById('advisorStatusTableBody');
+      if (!tbody) return;
+      const year = document.getElementById('dashboardYearFilter').value;
+      const statusFilter = document.getElementById('advisorStatusFilter').value;
+      const acadRows = filterRecordsByYear(appState.records.academic, year);
+      const moralRows = filterRecordsByYear(appState.records.moral, year);
+      let completeRooms = 0;
+      const htmlRows = [];
+
+      appState.rooms.forEach(r => {
+        const rm = formatThaiRoom(r.room);
+        const acadCount = acadRows.filter(x => formatThaiRoom(x[3]) === rm).length;
+        const moralCount = moralRows.filter(x => formatThaiRoom(x[3]) === rm).length;
+        let stateKey = 'pending';
+        let statusBadge = '<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 font-semibold">ยังไม่ส่งข้อมูล</span>';
+        if (acadCount > 0 && moralCount > 0) {
+          stateKey = 'complete';
+          completeRooms++;
+          statusBadge = '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold">ครบทั้ง 2 ด้าน</span>';
+        } else if (acadCount > 0 || moralCount > 0) {
+          stateKey = 'partial';
+          statusBadge = '<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold">ส่งบางส่วน</span>';
+        }
+        if (statusFilter !== 'all' && statusFilter !== stateKey) return;
+        const advNames = [r.advisor1, r.advisor2].filter(Boolean).join(' / ') || '-';
+        htmlRows.push(`
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5 text-center font-bold text-slate-700">${rm}</td>
+            <td class="p-2.5 text-slate-600">${advNames}</td>
+            <td class="p-2.5 text-center font-semibold">${acadCount} คน</td>
+            <td class="p-2.5 text-center font-semibold">${moralCount} คน</td>
+            <td class="p-2.5 text-center">${statusBadge}</td>
+          </tr>
+        `);
+      });
+
+      document.getElementById('advisorProgressSummary').textContent = `ส่งครบแล้ว ${completeRooms} / ${appState.rooms.length} ห้อง`;
+      tbody.innerHTML = htmlRows.join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">ไม่พบห้องเรียน</td></tr>';
+    }
+
+    function exportAdminExcel(type) {
+      const year = document.getElementById('dashboardYearFilter').value;
+      const lines = ['\uFEFFประเภทข้อมูล,ปีการศึกษา,วันที่บันทึก,กลุ่มสาระ/ชั้นห้อง,รหัสนักเรียน,คำนำหน้า,ชื่อ-นามสกุล,เลขที่,รายการแข่งขัน/เกรดเฉลี่ย,หมายเหตุ'];
+      if (type === 'fame' || type === 'all') {
+        filterRecordsByYear(appState.records.fame, year).forEach(r => lines.push(['ด้านสร้างชื่อเสียง', r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[9], r[10]].map(csvEscape).join(',')));
+      }
+      if (type === 'academic' || type === 'all') {
+        filterRecordsByYear(appState.records.academic, year).forEach(r => lines.push(['ด้านผลการเรียนดี', r[1], r[2], r[3], r[4], r[5], r[6], r[7], `GPA ${r[8]}`, r[9]].map(csvEscape).join(',')));
+      }
+      if (type === 'moral' || type === 'all') {
+        filterRecordsByYear(appState.records.moral, year).forEach(r => lines.push(['ด้านคุณธรรมจริยธรรม', r[1], r[2], r[3], r[4], r[5], r[6], r[7], 'คุณธรรมฯ', r[8]].map(csvEscape).join(',')));
+      }
+      if (lines.length <= 1) return showToast('ไม่พบข้อมูลสำหรับส่งออก', true);
+      downloadCsvFile(lines.join('\n'), `รายงานคนดีศรีคงคา_${type}_ปี_${year}.csv`);
+    }
+
+    function downloadStudentCsvTemplate() {
+      downloadCsvFile('\uFEFFชั้น/ห้อง,เลขที่,รหัสนักเรียน,คำนำหน้า,ชื่อ,นามสกุล\nม.1/1,1,24148,ด.ช.,ณภัทร,สังข์พุก', 'ตัวอย่าง_Import_นักเรียน.csv');
+    }
+    function handleStudentCsvUpload(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => { document.getElementById('studentPasteArea').value = ev.target.result; previewParsedStudents(); };
+      r.readAsText(f, 'UTF-8');
+    }
+    function parseStudentsFromText() {
+      const raw = document.getElementById('studentPasteArea').value.trim();
+      if (!raw) return [];
+      const result = [];
+      raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach((line, idx) => {
+        const cols = parseDelimitedLine(line);
+        if (cols.length < 5) return;
+        const c0 = (cols[0] || '').trim();
+        const c2 = (cols[2] || '').trim();
+        if (idx === 0 && (c0.includes('ชั้น') || c0.includes('รหัส') || c2.includes('รหัส'))) return;
+        if (c0.includes('/') || c0.startsWith('ม.')) {
+          if (!c2) return;
+          result.push({ id: c2, prefix: (cols[3] || '').trim(), firstName: (cols[4] || '').trim(), lastName: (cols[5] || '').trim(), number: (cols[1] || '').trim(), room: formatThaiRoom(c0) });
+        } else {
+          if (!c0) return;
+          result.push({ id: c0, prefix: (cols[1] || '').trim(), firstName: (cols[2] || '').trim(), lastName: (cols[3] || '').trim(), number: (cols[4] || '').trim(), room: formatThaiRoom(cols[5]) });
+        }
+      });
+      return result;
+    }
+    function previewParsedStudents() {
+      document.getElementById('studentImportCountBadge').textContent = `พร้อมนำเข้า ${parseStudentsFromText().length.toLocaleString()} รายการ`;
+    }
+    function submitImportStudents() {
+      const rows = parseStudentsFromText();
+      const replaceAll = document.getElementById('chkReplaceStudents').checked;
+      if (!rows.length) return showToast('กรุณาวางข้อมูลก่อน', true);
+      const btn = document.getElementById('btnImportStudents');
+      btn.disabled = true;
+      callBackend('importStudentsData', [rows, replaceAll])
+        .then(res => {
+          btn.disabled = false;
+          showToast(res.message, !res.success);
+          if (res.success) {
+            callBackend('getStudentDirectory').then(map => {
+              appState.studentMap = map || {};
+              document.getElementById('totalStudentsCount').textContent = Object.keys(appState.studentMap).length.toLocaleString();
+            });
+          }
+        })
+        .catch(() => { btn.disabled = false; });
+    }
+    function searchStudentDirectoryPreview() {
+      const q = document.getElementById('searchStudentDbInput').value.trim().toLowerCase();
+      const box = document.getElementById('studentSearchPreviewBox');
+      if (!q) { box.innerHTML = ''; return; }
+      const matches = Object.values(appState.studentMap).filter(s => `${s.id} ${s.fullName} ${s.room}`.toLowerCase().includes(q)).slice(0, 30);
+      box.innerHTML = matches.map(s => `<div class="p-2 rounded-xl bg-slate-50 border border-slate-100"><b>${s.id}</b> : ${s.fullName} (${s.room})</div>`).join('') || '<p class="text-rose-500">ไม่พบข้อมูล</p>';
+    }
+
+    function renderAdvisorManageRows() {
+      const tbody = document.getElementById('advisorManageRows');
+      if (!tbody) return;
+      tbody.innerHTML = appState.rooms.map(r => `
+        <tr class="advisor-manage-row">
+          <td class="p-2 text-center"><input type="text" value="${formatThaiRoom(r.room)}" class="adv-room w-20 text-center rounded-lg border border-slate-200 px-2 py-1 font-semibold"></td>
+          <td class="p-2"><input type="text" value="${r.advisor1 || ''}" class="adv-name1 w-full rounded-lg border border-slate-200 px-2.5 py-1"></td>
+          <td class="p-2"><input type="text" value="${r.advisor2 || ''}" class="adv-name2 w-full rounded-lg border border-slate-200 px-2.5 py-1"></td>
+          <td class="p-2 text-center"><button type="button" onclick="this.closest('tr').remove()" class="text-rose-500"><i class="fa-solid fa-trash-can"></i></button></td>
+        </tr>
+      `).join('');
+    }
+    function addAdvisorManageRow() {
+      const tr = document.createElement('tr');
+      tr.className = 'advisor-manage-row';
+      tr.innerHTML = `
+        <td class="p-2 text-center"><input type="text" placeholder="ม.6/10" class="adv-room w-20 text-center rounded-lg border border-slate-200 px-2 py-1 font-semibold"></td>
+        <td class="p-2"><input type="text" placeholder="ครูที่ปรึกษา 1" class="adv-name1 w-full rounded-lg border border-slate-200 px-2.5 py-1"></td>
+        <td class="p-2"><input type="text" placeholder="ครูที่ปรึกษา 2" class="adv-name2 w-full rounded-lg border border-slate-200 px-2.5 py-1"></td>
+        <td class="p-2 text-center"><button type="button" onclick="this.closest('tr').remove()" class="text-rose-500"><i class="fa-solid fa-trash-can"></i></button></td>
+      `;
+      document.getElementById('advisorManageRows').prepend(tr);
+    }
+    function filterAdvisorManageRows() {
+      const q = document.getElementById('filterAdvisorManageInput').value.trim().toLowerCase();
+      document.querySelectorAll('.advisor-manage-row').forEach(tr => {
+        const text = `${tr.querySelector('.adv-room').value} ${tr.querySelector('.adv-name1').value} ${tr.querySelector('.adv-name2').value}`.toLowerCase();
+        tr.style.display = text.includes(q) ? '' : 'none';
+      });
+    }
+    function toggleAdvisorImportBox() { document.getElementById('advisorImportBox').classList.toggle('hidden'); }
+    function downloadAdvisorCsvTemplate() {
+      downloadCsvFile('\uFEFFชั้น/ห้อง,ครูที่ปรึกษาคนที่ 1,ครูที่ปรึกษาคนที่ 2\nม.1/1,ครู ก. (สมชาย ใจดี),ครู ข. (สมหญิง รักไทย)', 'ตัวอย่าง_Import_ครูที่ปรึกษา.csv');
+    }
+    function handleAdvisorCsvUpload(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => { document.getElementById('advisorPasteArea').value = ev.target.result; };
+      r.readAsText(f, 'UTF-8');
+    }
+    function applyImportedAdvisors() {
+      const raw = document.getElementById('advisorPasteArea').value.trim();
+      if (!raw) return showToast('กรุณาวางข้อมูลก่อน', true);
+      const roomMap = new Map();
+      if (!document.getElementById('chkReplaceAdvisors').checked) {
+        appState.rooms.forEach(r => roomMap.set(formatThaiRoom(r.room), { room: formatThaiRoom(r.room), advisor1: r.advisor1 || '', advisor2: r.advisor2 || '' }));
+      }
+      raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach((line, idx) => {
+        const cols = parseDelimitedLine(line);
+        if (idx === 0 && (cols[0].includes('ชั้น') || cols[0].includes('ห้อง'))) return;
+        const rm = formatThaiRoom(cols[0]);
+        if (rm) roomMap.set(rm, { room: rm, advisor1: (cols[1] || '').trim(), advisor2: (cols[2] || '').trim() });
+      });
+      appState.rooms = Array.from(roomMap.values());
+      renderAdvisorManageRows();
+      document.getElementById('advisorImportBox').classList.add('hidden');
+      showToast('นำเข้าข้อมูลลงตารางเรียบร้อยแล้ว');
+    }
+    function submitSaveAdvisors() {
+      const rows = Array.from(document.querySelectorAll('.advisor-manage-row')).map(tr => ({
+        room: formatThaiRoom(tr.querySelector('.adv-room').value),
+        advisor1: tr.querySelector('.adv-name1').value.trim(),
+        advisor2: tr.querySelector('.adv-name2').value.trim()
+      })).filter(r => r.room);
+      const btn = document.getElementById('btnSaveAdvisors');
+      btn.disabled = true;
+      callBackend('saveAdvisorsData', [rows])
+        .then(res => {
+          btn.disabled = false;
+          showToast(res.message, !res.success);
+          if (res.success) { appState.rooms = rows; updateLoginRoomOptions(); }
+        })
+        .catch(() => { btn.disabled = false; });
+    }
+
+    function renderAcademicYearsManager() {
+      const listBox = document.getElementById('academicYearsManageList');
+      const currentSelect = document.getElementById('cfgAcademicYear');
+      if (!listBox || !currentSelect) return;
+      const activeYear = String(appState.config.ACADEMIC_YEAR || '2569').trim();
+      if (!appState.availableYears.includes(activeYear)) appState.availableYears.unshift(activeYear);
+      currentSelect.innerHTML = appState.availableYears.map(y => `<option value="${y}" ${y === activeYear ? 'selected' : ''}>ปีการศึกษา ${y}</option>`).join('');
+      listBox.innerHTML = appState.availableYears.map((y, idx) => `
+        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs">
+          <span class="font-bold">${y}</span>
+          <button type="button" onclick="deleteAcademicYearItem(${idx})" class="text-rose-500 ml-1"><i class="fa-solid fa-trash-can"></i></button>
+        </div>
+      `).join('');
+    }
+    function addAcademicYearItem() {
+      const val = document.getElementById('newAcademicYearInput').value.trim();
+      if (!/^\d{4}$/.test(val)) return showToast('กรุณากรอกปีการศึกษา 4 หลัก', true);
+      if (!appState.availableYears.includes(val)) appState.availableYears.push(val);
+      appState.availableYears.sort((a, b) => b.localeCompare(a));
+      document.getElementById('newAcademicYearInput').value = '';
+      renderAcademicYearsManager();
+      populateYearSelectors();
+    }
+    function deleteAcademicYearItem(idx) {
+      if (appState.availableYears.length <= 1) return;
+      appState.availableYears.splice(idx, 1);
+      renderAcademicYearsManager();
+      populateYearSelectors();
+    }
+
+    function populateAdminSettingsForm() {
+      renderAcademicYearsManager();
+      document.getElementById('cfgMoralQuota').value = appState.config.MORAL_QUOTA_PER_ROOM || '2';
+      document.getElementById('cfgPopupFame').value = appState.config.POPUP_FAME_CONDITION || '';
+      document.getElementById('cfgPopupAdvisor').value = appState.config.POPUP_ADVISOR_CONDITION || '';
+      document.getElementById('cfgAdminPass').value = appState.config.ADMIN_PASSWORD || '11052524';
+      document.getElementById('cfgSheetId').value = appState.config.CUSTOM_SHEET_ID || (INITIAL_SHEET_ID.includes('<?=') ? '' : INITIAL_SHEET_ID);
+      document.getElementById('cfgWebAppUrl').value = getEffectiveGasUrl();
+      document.getElementById('cfgDriveRootPath').value = appState.config.DRIVE_ROOT_PATH || 'ระบบบันทึกข้อมูลคนดีศรีคงคา_คลังเอกสาร';
+      document.getElementById('cfgDriveFolderId').value = appState.config.DRIVE_FOLDER_ID || '';
+      updateDriveFolderLinkBadge(appState.config.DRIVE_FOLDER_ID);
+    }
+
+    function updateDriveFolderLinkBadge(folderId) {
+      const linkEl = document.getElementById('driveRootLinkBadge');
+      if (folderId && String(folderId).trim()) {
+        linkEl.href = `https://drive.google.com/drive/folders/${String(folderId).trim()}`;
+        linkEl.classList.remove('hidden');
+      } else {
+        linkEl.classList.add('hidden');
+      }
+    }
+
+    function saveAllAdminConfig() {
+      const webAppUrl = document.getElementById('cfgWebAppUrl').value.trim();
+      if (webAppUrl && webAppUrl.startsWith('http')) {
+        localStorage.setItem('KONDEE_GAS_WEBAPP_URL', webAppUrl);
+      }
+      const settingsObj = {
+        ACADEMIC_YEAR: document.getElementById('cfgAcademicYear').value.trim(),
+        ACADEMIC_YEARS_LIST: appState.availableYears.join(','),
+        MORAL_QUOTA_PER_ROOM: document.getElementById('cfgMoralQuota').value.trim(),
+        POPUP_FAME_CONDITION: document.getElementById('cfgPopupFame').value.trim(),
+        POPUP_ADVISOR_CONDITION: document.getElementById('cfgPopupAdvisor').value.trim(),
+        ADMIN_PASSWORD: document.getElementById('cfgAdminPass').value.trim(),
+        customSheetId: document.getElementById('cfgSheetId').value.trim(),
+        customWebAppUrl: webAppUrl,
+        DRIVE_ROOT_PATH: document.getElementById('cfgDriveRootPath').value.trim(),
+        DRIVE_FOLDER_ID: document.getElementById('cfgDriveFolderId').value.trim()
+      };
+      Object.assign(appState.config, settingsObj);
+      document.getElementById('headerAcademicYear').textContent = settingsObj.ACADEMIC_YEAR;
+      renderPublicAnnouncements();
+      updateDriveFolderLinkBadge(settingsObj.DRIVE_FOLDER_ID);
+
+      callBackend('saveAdminSettings', [settingsObj])
+        .then(res => showToast(res.message, !res.success))
+        .catch(() => showToast('บันทึกการตั้งค่าในเครื่องเรียบร้อยแล้ว'));
+    }
+
+    function triggerInitDriveFolders() {
+      const btn = document.getElementById('btnInitDriveFolders');
+      btn.disabled = true;
+      callBackend('initializeDriveFolderStructure')
+        .then(res => {
+          btn.disabled = false;
+          showToast(res.message, !res.success);
+          if (res.success && res.folderId) {
+            document.getElementById('cfgDriveFolderId').value = res.folderId;
+            updateDriveFolderLinkBadge(res.folderId);
+          }
+        })
+        .catch(() => { btn.disabled = false; });
+    }
+
+    function triggerSchemaMigration() {
+      const btn = document.getElementById('btnSchemaMigrate');
+      btn.disabled = true;
+      callBackend('runSchemaMigration')
+        .then(res => { btn.disabled = false; showToast(res.message, !res.success); })
+        .catch(() => { btn.disabled = false; });
+    }
+
+    function triggerManualBackup() {
+      const btn = document.getElementById('btnBackupNow');
+      btn.disabled = true;
+      callBackend('backupSpreadsheetNow')
+        .then(res => { btn.disabled = false; showToast(`สำรองข้อมูลสำเร็จ: ${res.fileName}`); loadBackupFiles(); })
+        .catch(() => { btn.disabled = false; });
+    }
+
+    function loadBackupFiles() {
+      const box = document.getElementById('backupFilesList');
+      callBackend('getBackupList').then(list => {
+        box.innerHTML = (!list || !list.length)
+          ? '<p class="text-slate-400">ยังไม่มีไฟล์สำรองข้อมูล</p>'
+          : list.map(f => `<div class="flex justify-between p-2 rounded-xl bg-slate-50"><span>${f.name}</span><button onclick="confirmRestoreBackup('${f.id}')" class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-semibold">กู้คืน</button></div>`).join('');
+      }).catch(() => {});
+    }
+
+    function confirmRestoreBackup(fileId) {
+      callBackend('restoreFromBackup', [fileId]).then(res => {
+        showToast(res.message, !res.success);
+        if (res.success) loadInitialSystemData();
+      });
+    }
+
+    function loadPasswordsManageList() {
+      callBackend('getAllPasswordsList').then(list => {
+        appState.passwordsList = list || [];
+        renderPasswordManageTable();
+      }).catch(() => renderPasswordManageTable());
+    }
+
+    function renderPasswordManageTable() {
+      const tbody = document.getElementById('passwordManageTableBody');
+      const roleFilter = document.getElementById('filterPasswordRole').value;
+      const q = document.getElementById('filterPasswordSearch').value.trim().toLowerCase();
+      const filtered = appState.passwordsList.filter(p => (roleFilter === 'all' || p.role === roleFilter) && (!q || `${p.target} ${p.name}`.toLowerCase().includes(q)));
+      tbody.innerHTML = filtered.map(p => `
+        <tr class="pass-manage-row" data-role="${p.role}" data-target="${p.target}">
+          <td class="p-2.5 text-center">${p.role === 'dept' ? 'กลุ่มสาระฯ' : 'ครูที่ปรึกษา'}</td>
+          <td class="p-2.5 font-semibold">${p.target}</td>
+          <td class="p-2.5"><input type="text" value="${p.name || ''}" class="pass-name-input w-full rounded-lg border border-slate-200 px-2.5 py-1"></td>
+          <td class="p-2.5"><input type="text" value="${p.password || '1234'}" class="pass-val-input w-full rounded-lg border border-slate-200 px-2.5 py-1 font-mono"></td>
+        </tr>
+      `).join('');
+    }
+
+    function savePasswordTableChanges() {
+      const rows = Array.from(document.querySelectorAll('.pass-manage-row')).map(tr => ({
+        role: tr.dataset.role,
+        target: tr.dataset.target,
+        name: tr.querySelector('.pass-name-input').value.trim(),
+        password: tr.querySelector('.pass-val-input').value.trim() || '1234'
+      }));
+      callBackend('savePasswordsBatch', [rows, false]).then(res => showToast(res.message, !res.success));
+    }
+
+    function togglePasswordImportBox() { document.getElementById('passwordImportBox').classList.toggle('hidden'); }
+    function downloadPasswordCsvTemplate() {
+      downloadCsvFile('\uFEFFประเภทผู้ใช้งาน,กลุ่มสาระหรือชั้นห้อง,ชื่อผู้รับผิดชอบ,รหัสผ่าน\ndept,กลุ่มสาระการเรียนรู้คณิตศาสตร์,ครูคณิต คิดไว,1234\nadvisor,ม.1/1,ครู ก. / ครู ข.,1234', 'ตัวอย่าง_Import_รหัสผ่าน.csv');
+    }
+    function handlePasswordCsvUpload(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => { document.getElementById('passwordPasteArea').value = ev.target.result; };
+      r.readAsText(f, 'UTF-8');
+    }
+    function applyImportedPasswords() {
+      const raw = document.getElementById('passwordPasteArea').value.trim();
+      const parsed = [];
+      raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach((line, idx) => {
+        const cols = parseDelimitedLine(line);
+        if (idx === 0 && cols[0].includes('ประเภท')) return;
+        const role = (cols[0] || '').trim().toLowerCase();
+        if (role === 'dept' || role === 'advisor') {
+          parsed.push({ role, target: (cols[1] || '').trim(), name: (cols[2] || '').trim(), password: (cols[3] || '1234').trim() });
+        }
+      });
+      if (!parsed.length) return showToast('ไม่พบข้อมูลรหัสผ่านที่ถูกต้อง', true);
+      callBackend('savePasswordsBatch', [parsed, false]).then(res => {
+        showToast(res.message, !res.success);
+        document.getElementById('passwordImportBox').classList.add('hidden');
+        loadPasswordsManageList();
+      });
+    }
+    function exportPasswordsForDistribution() {
+      const lines = ['\uFEFFประเภทผู้ใช้งาน,กลุ่มสาระ / ชั้นห้อง,ชื่อผู้รับผิดชอบ,รหัสผ่านเข้าใช้งาน'];
+      appState.passwordsList.forEach(p => lines.push([p.role === 'dept' ? 'สารสนเทศกลุ่มสาระ' : 'ครูที่ปรึกษา', p.target, p.name, p.password].map(csvEscape).join(',')));
+      downloadCsvFile(lines.join('\n'), 'ตารางรหัสผ่านเข้าใช้งานระบบ_คนดีศรีคงคา.csv');
+    }
+
+    function renderAnnouncementManageList() {
+      const box = document.getElementById('announcementManageList');
+      box.innerHTML = (appState.announcements || []).map((a, idx) => `
+        <div class="ann-manage-item p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2" data-id="${a.id || `ANN-${idx + 1}`}">
+          <div class="flex justify-between">
+            <input type="text" value="${a.date || ''}" class="ann-date-input w-36 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs">
+            <button type="button" onclick="this.closest('.ann-manage-item').remove()" class="text-rose-600 text-xs font-semibold">ลบ</button>
+          </div>
+          <input type="text" value="${a.title || ''}" placeholder="หัวข้อประกาศ" class="ann-title-input w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold">
+          <textarea rows="2" placeholder="รายละเอียด" class="ann-detail-input w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs">${a.detail || ''}</textarea>
+        </div>
+      `).join('');
+    }
+    function addAnnouncementManageRow() {
+      appState.announcements.unshift({ id: `ANN-${Date.now()}`, date: new Date().toLocaleDateString('th-TH'), title: '', detail: '', link: '#' });
+      renderAnnouncementManageList();
+    }
+    function saveAnnouncementsFromAdmin() {
+      const items = Array.from(document.querySelectorAll('.ann-manage-item')).map((el, idx) => ({
+        id: el.dataset.id || `ANN-${idx + 1}`,
+        date: el.querySelector('.ann-date-input').value.trim(),
+        title: el.querySelector('.ann-title-input').value.trim(),
+        detail: el.querySelector('.ann-detail-input').value.trim(),
+        link: '#'
+      })).filter(a => a.title);
+      appState.announcements = items;
+      renderPublicAnnouncements();
+      callBackend('saveAnnouncementsBatch', [items]).then(res => showToast(res.message, !res.success));
+    }
+
+    // --- รายงานราชการ A4 & เกียรติบัตร ---
+    function togglePrintMode(mode) {
+      const isAdmin = appState.currentUser && appState.currentUser.role === 'admin';
+      if (mode === 'cert' && !isAdmin) mode = 'table';
+      document.getElementById('a4TableContainer').parentElement.classList.toggle('hidden', mode !== 'table');
+      document.getElementById('a4CertContainer').classList.toggle('hidden', mode === 'table');
+    }
+
+    function getFilteredReportRows() {
+      const year = document.getElementById('reportYearSelect').value;
+      const cat = document.getElementById('reportCategorySelect').value;
+      const grade = document.getElementById('reportGradeFilter').value;
+      const query = document.getElementById('reportSearchInput').value.trim().toLowerCase();
+
+      let mapped = [];
+      if (cat === 'fame') {
+        mapped = filterRecordsByYear(appState.records.fame, year).map(r => ({
+          id: r[4], room: formatThaiRoom(r[8]), name: r[6], date: String(r[2]).split(' ')[0], competition: r[9] || '-', metric: r[9] || '-', note: r[10] || '-'
+        }));
+      } else if (cat === 'academic') {
+        mapped = filterRecordsByYear(appState.records.academic, year).map(r => ({
+          id: r[4], room: formatThaiRoom(r[3]), name: r[6], date: String(r[2]).split(' ')[0], gpa: r[8] || '-', metric: r[8] || '-', note: r[9] || '-'
+        }));
+      } else {
+        mapped = filterRecordsByYear(appState.records.moral, year).map(r => ({
+          id: r[4], room: formatThaiRoom(r[3]), name: r[6], date: String(r[2]).split(' ')[0], metric: 'คุณธรรมฯ', note: r[8] || '-'
+        }));
+      }
+
+      return mapped.filter(item => {
+        if (grade !== 'ALL' && !formatThaiRoom(item.room).startsWith(`ม.${grade}/`)) return false;
+        if (query && !`${item.id} ${item.room} ${item.name} ${item.metric} ${item.note}`.toLowerCase().includes(query)) return false;
+        return true;
+      });
+    }
+
+    function renderReportPreview() {
+      const year = document.getElementById('reportYearSelect').value;
+      const cat = document.getElementById('reportCategorySelect').value;
+      const grade = document.getElementById('reportGradeFilter').value;
+      const mainTitleEl = document.getElementById('reportMainTitle');
+      const subTitleEl = document.getElementById('reportSubTitle');
+      const colgroupEl = document.getElementById('reportTableColgroup');
+      const thead = document.getElementById('reportTableHead');
+      const tbody = document.getElementById('reportTableBody');
+      const rows = getFilteredReportRows();
+
+      const yearTitle = year === 'ALL' ? 'ทุกปีการศึกษา' : `ประจำปีการศึกษา ${year}`;
+      const gradeTitle = grade === 'ALL' ? '' : `ระดับชั้นมัธยมศึกษาปีที่ ${grade} `;
+      subTitleEl.textContent = `${gradeTitle}โรงเรียนคงคาราม ${yearTitle}`;
+      document.getElementById('reportTotalCountBadge').textContent = rows.length.toLocaleString();
+      document.getElementById('reportFooterSummary').textContent = `รวมทั้งสิ้น ${rows.length.toLocaleString()} รายการ`;
+
+      let awardTitle = '';
+      let colSpanCount = 6;
+      if (cat === 'fame') {
+        mainTitleEl.textContent = 'บัญชีรายชื่อนักเรียนผู้ได้รับรางวัลด้านสร้างชื่อเสียง (รางวัลชนะเลิศ)';
+        awardTitle = 'ได้รับรางวัลชนะเลิศด้านสร้างชื่อเสียงให้กับโรงเรียน';
+        colSpanCount = 6;
+        colgroupEl.innerHTML = `<col style="width: 40px;"><col style="width: 68px;"><col style="width: 62px;"><col style="width: 20%;"><col style="width: auto;"><col style="width: 15%;">`;
+        thead.innerHTML = `<tr><th class="col-seq">ที่</th><th class="col-id">รหัส นร.</th><th class="col-room">ชั้น/ห้อง</th><th class="col-name-fame">ชื่อ - นามสกุล</th><th class="col-comp-fame">รายการแข่งขัน</th><th class="col-note-fame">หมายเหตุ</th></tr>`;
+      } else if (cat === 'academic') {
+        mainTitleEl.textContent = 'บัญชีรายชื่อนักเรียนคนดีศรีคงคา (ด้านผลการเรียนดี)';
+        awardTitle = 'ได้รับการยกย่องเชิดชูเกียรติ "คนดีศรีคงคา" ด้านผลการเรียนดี';
+        colSpanCount = 7;
+        colgroupEl.innerHTML = `<col style="width: 40px;"><col style="width: 68px;"><col style="width: 62px;"><col style="width: 23%;"><col style="width: 92px;"><col style="width: 76px;"><col style="width: auto;">`;
+        thead.innerHTML = `<tr><th class="col-seq">ที่</th><th class="col-id">รหัส นร.</th><th class="col-room">ชั้น/ห้อง</th><th class="col-name-acad">ชื่อ - นามสกุล</th><th class="col-date">วันที่บันทึก</th><th class="col-score">เกรดเฉลี่ย</th><th class="col-note-acad">หมายเหตุ</th></tr>`;
+      } else {
+        mainTitleEl.textContent = 'บัญชีรายชื่อนักเรียนคนดีศรีคงคา (ด้านคุณธรรมจริยธรรม)';
+        awardTitle = 'ได้รับการยกย่องเชิดชูเกียรติ "คนดีศรีคงคา" ด้านคุณธรรมจริยธรรม';
+        colSpanCount = 6;
+        colgroupEl.innerHTML = `<col style="width: 40px;"><col style="width: 68px;"><col style="width: 62px;"><col style="width: 23%;"><col style="width: 92px;"><col style="width: auto;">`;
+        thead.innerHTML = `<tr><th class="col-seq">ที่</th><th class="col-id">รหัส นร.</th><th class="col-room">ชั้น/ห้อง</th><th class="col-name-moral">ชื่อ - นามสกุล</th><th class="col-date">วันที่บันทึก</th><th class="col-note-moral">พฤติกรรมเด่น / หมายเหตุ</th></tr>`;
+      }
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="${colSpanCount}" class="text-center py-6">ไม่พบข้อมูลตามเงื่อนไขที่เลือก</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r, i) => {
+        if (cat === 'fame') {
+          return `<tr><td class="col-seq">${i + 1}</td><td class="col-id">${r.id}</td><td class="col-room">${r.room}</td><td class="col-name-fame">${r.name}</td><td class="col-comp-fame">${r.competition}</td><td class="col-note-fame">${r.note}</td></tr>`;
+        } else if (cat === 'academic') {
+          return `<tr><td class="col-seq">${i + 1}</td><td class="col-id">${r.id}</td><td class="col-room">${r.room}</td><td class="col-name-acad">${r.name}</td><td class="col-date">${r.date}</td><td class="col-score">${r.gpa}</td><td class="col-note-acad">${r.note}</td></tr>`;
+        } else {
+          return `<tr><td class="col-seq">${i + 1}</td><td class="col-id">${r.id}</td><td class="col-room">${r.room}</td><td class="col-name-moral">${r.name}</td><td class="col-date">${r.date}</td><td class="col-note-moral">${r.note}</td></tr>`;
+        }
+      }).join('');
+
+      document.getElementById('certificatesRenderList').innerHTML = rows.map((r, i) => `
+        <div class="certificate-frame rounded-2xl shadow-md">
+          <p class="text-sm text-amber-800 font-semibold">เลขที่เกียรติบัตร ${year === 'ALL' ? '2569' : year}/${String(i + 1).padStart(3, '0')}</p>
+          <h2 class="text-3xl font-bold text-slate-900 mt-2">โรงเรียนคงคาราม</h2>
+          <p class="text-lg text-slate-700 mt-1">ขอมอบเกียรติบัตรฉบับนี้ให้ไว้เพื่อแสดงว่า</p>
+          <h3 class="text-2xl font-bold text-sky-900 my-4">${r.name}</h3>
+          <p class="text-base text-slate-700">นักเรียนชั้น ${r.room} รหัสประจำตัว ${r.id}</p>
+          <p class="text-lg font-semibold text-amber-900 mt-2">${awardTitle}</p>
+          <p class="text-sm text-slate-600 mt-1">${cat === 'fame' ? r.competition : (r.note !== '-' ? r.note : '')}</p>
+          <p class="text-base text-slate-700 mt-4">${yearTitle}</p>
+          <div class="mt-8"><p>(......................................................)</p><p class="font-semibold">ผู้อำนวยการโรงเรียนคงคาราม</p></div>
+        </div>
+      `).join('');
+    }
+
+    function exportCurrentReportExcel() {
+      const year = document.getElementById('reportYearSelect').value;
+      const cat = document.getElementById('reportCategorySelect').value;
+      const rows = getFilteredReportRows();
+      if (!rows.length) return showToast('ไม่พบข้อมูลสำหรับส่งออก', true);
+      const lines = ['\uFEFFที่,รหัส นร.,ชั้น/ห้อง,ชื่อ-นามสกุล,รายการแข่งขัน/เกรดเฉลี่ย,หมายเหตุ'];
+      rows.forEach((r, idx) => lines.push([idx + 1, r.id, r.room, r.name, r.metric, r.note].map(csvEscape).join(',')));
+      downloadCsvFile(lines.join('\n'), `บัญชีรายชื่อ_${cat}_ปี_${year}.csv`);
+    }
+
+    function parseDelimitedLine(line) {
+      if (line.includes('\t')) return line.split('\t');
+      const result = [];
+      let cur = '', inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') inQuotes = !inQuotes;
+        else if (ch === ',' && !inQuotes) { result.push(cur); cur = ''; }
+        else cur += ch;
+      }
+      result.push(cur);
+      return result;
+    }
+
+    function csvEscape(val) {
+      return `"${String(val === undefined || val === null ? '' : val).replace(/"/g, '""')}"`;
+    }
+
+    function downloadCsvFile(csvText, filename) {
+      const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
